@@ -52,8 +52,8 @@
   // ===========================
   // Topbar Controls & Mixer Sheet + Persisted Settings
   // ===========================
-  const PREFS_KEY = 'fidget_desk_prefs_v1';
-  let prefs = { theme: 'day', haptic: true, room: 'desk', tone: 'balanced', vol: 88 };
+  const PREFS_KEY = 'fidget_desk_prefs_v2';
+  let prefs = { theme: 'night', haptic: true, room: 'desk', tone: 'balanced', vol: 88 };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved) prefs = { ...prefs, ...saved };
@@ -147,8 +147,8 @@
   }
 
   // Restore saved preferences on boot
-  const THEME_COLORS = { day: '#E6E7E4', night: '#111215', moss: '#1E2329' };
-  const THEME_NAMES = { day: '실버 알루미늄 (OP-1)', night: '매트 블랙 (OP-XY)', moss: '건메탈 필드 (GREEN)' };
+  const THEME_COLORS = { night: '#0C101B', day: '#EEF1F6', moss: '#0D1917' };
+  const THEME_NAMES = { night: '밤의 벨벳 (ASMR)', day: '새벽 안개 (이슬)', moss: '숲의 이슬 (유칼립투스)' };
   if (prefs.theme && THEME_COLORS[prefs.theme]) {
     document.body.setAttribute('data-theme', prefs.theme);
     btnTheme.setAttribute('aria-pressed', String(prefs.theme !== 'day'));
@@ -208,14 +208,14 @@
       waveCtx.clearRect(0, 0, w, h);
 
       const data = sound.getWaveformData();
-      const waveColor = '#00E5FF';
+      const waveColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#7FB2F0';
       if (breathOn && breathCue) {
         const elapsed = ((performance.now() - breathStart) % 8000) / 8000;
         const isInhale = elapsed < 0.5;
         const prog = isInhale ? elapsed * 2 : (1 - elapsed) * 2;
-        breathCue.textContent = isInhale ? 'INHALE · 들이마시기' : 'EXHALE · 내쉬기';
+        breathCue.textContent = isInhale ? '천천히 들이마시기' : '편안하게 내쉬기';
         waveCtx.fillStyle = waveColor;
-        waveCtx.globalAlpha = 0.2;
+        waveCtx.globalAlpha = 0.16;
         const barW = w * (0.12 + prog * 0.88);
         waveCtx.fillRect((w - barW) / 2, 0, barW, h);
         waveCtx.globalAlpha = 1;
@@ -441,7 +441,7 @@
       card.innerHTML = `
         <span class="home-toy-icon" aria-hidden="true">${svg ? svg.outerHTML : ''}</span>
         <span class="home-toy-meta">
-          <strong>${num} · ${label}</strong>
+          <strong>${label}</strong>
           <span>${TOY_TAGLINES[target] || ''}</span>
         </span>
       `;
