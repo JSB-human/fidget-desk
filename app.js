@@ -147,8 +147,8 @@
   }
 
   // Restore saved preferences on boot
-  const THEME_COLORS = { day: '#EDE8DF', night: '#181715', moss: '#17211C' };
-  const THEME_NAMES = { day: '주간 리넨 데스크', night: '야간 차콜 데스크', moss: '숲속 이끼 데스크' };
+  const THEME_COLORS = { day: '#E6E7E4', night: '#111215', moss: '#1E2329' };
+  const THEME_NAMES = { day: '실버 알루미늄 (OP-1)', night: '매트 블랙 (OP-XY)', moss: '건메탈 필드 (GREEN)' };
   if (prefs.theme && THEME_COLORS[prefs.theme]) {
     document.body.setAttribute('data-theme', prefs.theme);
     btnTheme.setAttribute('aria-pressed', String(prefs.theme !== 'day'));
@@ -208,14 +208,14 @@
       waveCtx.clearRect(0, 0, w, h);
 
       const data = sound.getWaveformData();
-      const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#D95D39';
+      const waveColor = '#00E5FF';
       if (breathOn && breathCue) {
         const elapsed = ((performance.now() - breathStart) % 8000) / 8000;
         const isInhale = elapsed < 0.5;
         const prog = isInhale ? elapsed * 2 : (1 - elapsed) * 2;
-        breathCue.textContent = isInhale ? '천천히 들이마시기' : '편안하게 내쉬기';
-        waveCtx.fillStyle = accent;
-        waveCtx.globalAlpha = 0.22;
+        breathCue.textContent = isInhale ? 'INHALE · 들이마시기' : 'EXHALE · 내쉬기';
+        waveCtx.fillStyle = waveColor;
+        waveCtx.globalAlpha = 0.2;
         const barW = w * (0.12 + prog * 0.88);
         waveCtx.fillRect((w - barW) / 2, 0, barW, h);
         waveCtx.globalAlpha = 1;
@@ -226,7 +226,7 @@
         for (let i = 0; i < data.length; i++) {
           const v = (data[i] - 128) / 128;
           const x = i * step;
-          const y = h / 2 + v * (h * 0.48) * 1.9;
+          const y = h / 2 + v * (h * 0.46) * 2.1;
           if (i === 0) waveCtx.moveTo(x, y);
           else waveCtx.lineTo(x, y);
         }
@@ -234,11 +234,11 @@
         waveCtx.moveTo(0, h / 2);
         waveCtx.lineTo(w, h / 2);
       }
-      waveCtx.strokeStyle = accent;
-      waveCtx.globalAlpha = data ? 0.24 : 0.08;
-      waveCtx.lineWidth = 4.2 * dpr;
+      waveCtx.strokeStyle = waveColor;
+      waveCtx.globalAlpha = data ? 0.3 : 0.16;
+      waveCtx.lineWidth = 4.0 * dpr;
       waveCtx.stroke();
-      waveCtx.globalAlpha = data ? 0.82 : 0.28;
+      waveCtx.globalAlpha = data ? 0.95 : 0.45;
       waveCtx.lineWidth = 1.5 * dpr;
       waveCtx.stroke();
       waveCtx.globalAlpha = 1;
@@ -429,10 +429,11 @@
   updateDrawerStats();
 
   if (homeToyGrid) {
-    toyDockButtons.forEach((dockBtn) => {
+    toyDockButtons.forEach((dockBtn, idx) => {
       const target = dockBtn.dataset.target;
       const svg = dockBtn.querySelector('svg');
       const label = dockBtn.querySelector('span')?.textContent || target;
+      const num = String(idx + 1).padStart(2, '0');
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'home-toy-card';
@@ -440,7 +441,7 @@
       card.innerHTML = `
         <span class="home-toy-icon" aria-hidden="true">${svg ? svg.outerHTML : ''}</span>
         <span class="home-toy-meta">
-          <strong>${label}</strong>
+          <strong>${num} · ${label}</strong>
           <span>${TOY_TAGLINES[target] || ''}</span>
         </span>
       `;
