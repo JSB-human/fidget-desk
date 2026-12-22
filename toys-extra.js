@@ -448,16 +448,16 @@
   function getCradleGeom() {
     const w = cradleCanvas.width;
     const h = cradleCanvas.height;
-    const r = Math.min(w / 15.5, h / 14);
-    const len = Math.min(h * 0.48, w * 0.42);
-    const topY = Math.max(h * 0.16, (h - len - r * 2) * 0.42);
+    const r = Math.min(w / 16.5, h / 14.5);
+    const len = Math.min(h * 0.44, w * 0.35);
+    const topY = Math.max(h * 0.17, (h - len - r * 2) * 0.42);
     const startX = w / 2 - ((BALL_COUNT - 1) * r * 2.02) / 2;
     return { w, h, r, len, topY, startX };
   }
 
   function kickCradle(count) {
     for (let i = 0; i < count; i++) {
-      pendulums[i].a = -0.64;
+      pendulums[i].a = -0.54;
       pendulums[i].v = 0;
     }
     for (let i = count; i < BALL_COUNT; i++) {
@@ -1401,6 +1401,16 @@
     const h = diceCanvas.height;
     diceCtx.clearRect(0, 0, w, h);
 
+    // Subtle gold-stitched felt tray inner border
+    diceCtx.save();
+    diceCtx.setLineDash([7, 6]);
+    diceCtx.strokeStyle = 'rgba(232, 198, 134, 0.24)';
+    diceCtx.lineWidth = 2;
+    diceCtx.beginPath();
+    diceCtx.roundRect(14, 14, w - 28, h - 28, 14);
+    diceCtx.stroke();
+    diceCtx.restore();
+
     let anyMoving = false;
     diceList.forEach((d) => {
       const half = d.size / 2;
@@ -1487,11 +1497,17 @@
       diceCtx.lineWidth = 2;
       diceCtx.stroke();
 
-      // Pips
+      // Carved recessed pips with subtle bottom-rim highlight
       const pips = PIP_MAP[d.val] || PIP_MAP[1];
       pips.forEach(([px, py]) => {
+        const pr = s * 0.088;
         diceCtx.beginPath();
-        diceCtx.arc(px * s, py * s, s * 0.088, 0, Math.PI * 2);
+        diceCtx.arc(px * s + 1, py * s + 1.2, pr, 0, Math.PI * 2);
+        diceCtx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        diceCtx.fill();
+
+        diceCtx.beginPath();
+        diceCtx.arc(px * s, py * s, pr, 0, Math.PI * 2);
         diceCtx.fillStyle = d.val === 1 ? '#C63D24' : diceMaterial === 'glass' ? '#173A4A' : '#26211C';
         diceCtx.fill();
       });

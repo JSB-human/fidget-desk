@@ -235,8 +235,11 @@
         waveCtx.lineTo(w, h / 2);
       }
       waveCtx.strokeStyle = accent;
-      waveCtx.globalAlpha = data ? 0.65 : 0.22;
-      waveCtx.lineWidth = 1.6 * dpr;
+      waveCtx.globalAlpha = data ? 0.24 : 0.08;
+      waveCtx.lineWidth = 4.2 * dpr;
+      waveCtx.stroke();
+      waveCtx.globalAlpha = data ? 0.82 : 0.28;
+      waveCtx.lineWidth = 1.5 * dpr;
       waveCtx.stroke();
       waveCtx.globalAlpha = 1;
     }

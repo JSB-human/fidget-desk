@@ -1747,9 +1747,25 @@ body[data-theme="moss"] .icon-day {
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: 24px;
+  padding-top: 26px;
   will-change: transform, opacity;
-  border-top: 5px dashed rgba(37, 34, 30, 0.34);
+}
+
+.tear-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--bg-recessed) 25%, transparent 25%) -6px 0 / 12px 10px,
+    linear-gradient(225deg, var(--bg-recessed) 25%, transparent 25%) -6px 0 / 12px 10px;
+  pointer-events: none;
+}
+
+.tear-sheet.mode-film::before {
+  display: none;
 }
 
 .tear-sheet.mode-film {
@@ -1840,8 +1856,10 @@ body[data-theme="moss"] .icon-day {
   height: 40px;
   margin-top: -20px;
   border-radius: 14px / 20px;
-  background: radial-gradient(circle at 35% 30%, #D99B66 0%, #8C5128 65%, #4D270F 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  background:
+    linear-gradient(180deg, transparent 44%, rgba(255, 240, 215, 0.22) 50%, transparent 56%),
+    radial-gradient(circle at 35% 28%, #E2A670 0%, #8C5128 65%, #46220B 100%);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.38), inset 0 2px 3px rgba(255, 255, 255, 0.4);
   will-change: transform;
   cursor: grab;
   z-index: 2;

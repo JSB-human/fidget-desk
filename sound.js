@@ -1246,9 +1246,9 @@ class FidgetSoundEngine {
     const t = ctx.currentTime;
     const out = this._out(pan, chimeMode ? 0.9 : 0.68);
 
-    const partials = chimeMode ? [1, 2.756, 5.404] : [1, 2.0, 2.98];
-    const gains = chimeMode ? [0.24, 0.13, 0.06] : [0.34, 0.11, 0.045];
-    const decay = chimeMode ? 2.1 : 1.35;
+    const partials = chimeMode ? [1, 1.0025, 2.756, 5.404] : [1, 2.0, 2.98];
+    const gains = chimeMode ? [0.18, 0.14, 0.12, 0.055] : [0.34, 0.11, 0.045];
+    const decay = chimeMode ? 2.3 : 1.35;
 
     partials.forEach((mult, idx) => {
       const osc = ctx.createOscillator();
@@ -1686,6 +1686,19 @@ class FidgetSoundEngine {
       osc.start(t);
       osc.stop(t + 1.7);
     });
+
+    // Subtle warm wooden music-box case resonance
+    const box = ctx.createOscillator();
+    const bg = ctx.createGain();
+    box.type = 'sine';
+    box.frequency.setValueAtTime(240, t);
+    box.frequency.exponentialRampToValueAtTime(145, t + 0.05);
+    bg.gain.setValueAtTime(0.08, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    box.connect(bg);
+    bg.connect(out);
+    box.start(t);
+    box.stop(t + 0.065);
 
     // Subtle tiny pin-pluck transient
     const n = ctx.createBufferSource();
