@@ -357,11 +357,12 @@
   });
 
   // ===========================
-  // Dock Navigation (10 Toys)
+  // Dock Navigation (Home + 16 Toys)
   // ===========================
   const dockButtons = Array.from(document.querySelectorAll('.dock-item'));
+  const toyDockButtons = dockButtons.filter((b) => b.dataset.target !== 'home');
   const panels = Array.from(document.querySelectorAll('.toy-panel'));
-  let activeToy = 'bubble';
+  let activeToy = 'home';
 
   function switchToy(target) {
     if (target === activeToy) return;
@@ -395,15 +396,79 @@
     btn.addEventListener('click', () => switchToy(btn.dataset.target));
   });
 
-  // Populate All-16 Quick Drawer from Dock Items + Random Picker & Visited Counter
-  const visitedToys = new Set([activeToy]);
+  // Populate Home Hub 16-Toy Grid & All-16 Quick Drawer
+  const TOY_TAGLINES = {
+    bubble: '기본 · 왕뽁 · 팝잇',
+    keys: '4축 타건 · 스페이스바',
+    switches: '토글 · 안전커버 · VU',
+    dial: '베젤 · 금고 · 스피너',
+    sand: '갈퀴 · 돌 이동 · 파문',
+    zip: '금속 지퍼 · 9칸 자석',
+    pond: '비단잉어 · 빗방울',
+    kalimba: '원목 · 동양 5음계',
+    cradle: '크롬 진자 · 구슬 상자',
+    tear: '크라프트 · 보호필름',
+    abacus: '5줄 원목 알 연쇄',
+    slime: '버터 · 크런치 · 젤리',
+    ink: '먹물 · 금묵 · 갈필',
+    dice: '원목 · 대리석 · 유리',
+    musicbox: '손잡이 크랭크 연주',
+    fire: '장작 · 에메랄드 불꽃'
+  };
+
+  const visitedToys = new Set();
+  const homeToyGrid = document.getElementById('home-toy-grid');
+  const homeVisitedBadge = document.getElementById('home-visited-badge');
+  const homeRandomBtn = document.getElementById('home-random');
+  const homeOpenMixerBtn = document.getElementById('home-open-mixer');
+
   function updateDrawerStats() {
-    if (drawerStats) drawerStats.textContent = `오늘 만진 도구 ${visitedToys.size} / ${dockButtons.length}종`;
+    if (drawerStats) drawerStats.textContent = `오늘 만진 도구 ${visitedToys.size} / ${toyDockButtons.length}종`;
+    if (homeVisitedBadge) homeVisitedBadge.textContent = `${visitedToys.size} / ${toyDockButtons.length} 체험`;
   }
   updateDrawerStats();
 
+  if (homeToyGrid) {
+    toyDockButtons.forEach((dockBtn) => {
+      const target = dockBtn.dataset.target;
+      const svg = dockBtn.querySelector('svg');
+      const label = dockBtn.querySelector('span')?.textContent || target;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'home-toy-card';
+      card.dataset.target = target;
+      card.innerHTML = `
+        <span class="home-toy-icon" aria-hidden="true">${svg ? svg.outerHTML : ''}</span>
+        <span class="home-toy-meta">
+          <strong>${label}</strong>
+          <span>${TOY_TAGLINES[target] || ''}</span>
+        </span>
+      `;
+      card.addEventListener('click', () => switchToy(target));
+      homeToyGrid.appendChild(card);
+    });
+  }
+
+  function launchRandomToy() {
+    const others = toyDockButtons.map((b) => b.dataset.target).filter((t) => t !== activeToy);
+    const pick = others[Math.floor(Math.random() * others.length)];
+    if (pick) {
+      switchToy(pick);
+      if (drawerBackdrop) drawerBackdrop.hidden = true;
+      sound.playKalimba(659.25, true, 0);
+    }
+  }
+
+  if (homeRandomBtn) homeRandomBtn.addEventListener('click', launchRandomToy);
+  if (homeOpenMixerBtn) {
+    homeOpenMixerBtn.addEventListener('click', () => {
+      mixerBackdrop.hidden = false;
+      sound.playUiTap();
+    });
+  }
+
   if (toyGridPicker && btnAllToys && drawerBackdrop) {
-    dockButtons.forEach((dockBtn) => {
+    toyDockButtons.forEach((dockBtn) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'grid-toy-btn' + (dockBtn.dataset.target === activeToy ? ' is-current' : '');
@@ -417,24 +482,19 @@
     });
 
     window.fidgetApp.onToyChangeCallbacks.push((target) => {
-      visitedToys.add(target);
+      if (target !== 'home') visitedToys.add(target);
       updateDrawerStats();
       Array.from(toyGridPicker.children).forEach((el) => {
         el.classList.toggle('is-current', el.dataset.target === target);
       });
+      if (homeToyGrid) {
+        Array.from(homeToyGrid.children).forEach((el) => {
+          el.classList.toggle('is-visited', visitedToys.has(el.dataset.target));
+        });
+      }
     });
 
-    if (drawerRandom) {
-      drawerRandom.addEventListener('click', () => {
-        const others = dockButtons.map((b) => b.dataset.target).filter((t) => t !== activeToy);
-        const pick = others[Math.floor(Math.random() * others.length)];
-        if (pick) {
-          switchToy(pick);
-          drawerBackdrop.hidden = true;
-          sound.playKalimba(659.25, true, 0);
-        }
-      });
-    }
+    if (drawerRandom) drawerRandom.addEventListener('click', launchRandomToy);
 
     // 1-Tap Curated Mood Rituals
     const RITUALS = {

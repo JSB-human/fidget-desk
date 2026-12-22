@@ -90,8 +90,55 @@
 
     <!-- Main Interactive Desk Stage -->
     <main class="desk-stage" id="desk-stage">
+      <!-- 0. Home Hub (Main Screen) -->
+      <section class="toy-panel toy-panel-home is-active" id="panel-home" data-toy="home" aria-label="손끝 작업실 메인 화면">
+        <div class="home-hero">
+          <div class="home-hero-copy">
+            <h2>잠시, 손끝에 집중하는 시간</h2>
+            <p>16가지 촉감 피젯과 4채널 ASMR 스튜디오</p>
+          </div>
+          <div class="home-hero-actions">
+            <button type="button" class="pill-btn accent home-cta" id="home-random">랜덤 피젯 시작</button>
+            <button type="button" class="pill-btn home-cta" id="home-open-mixer">ASMR 믹서</button>
+          </div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <h3>원터치 분위기 프리셋</h3>
+            <span>조명 · 소리 · 도구 한 번에</span>
+          </div>
+          <div class="home-rituals">
+            <button type="button" class="home-ritual-card" data-ritual="rainy-pond">
+              <strong>비 오는 연못</strong>
+              <span>야간 · 빗소리 · 연못</span>
+            </button>
+            <button type="button" class="home-ritual-card" data-ritual="focus-keys">
+              <strong>집중 타건</strong>
+              <span>숲속 · 백색소음 · 키캡</span>
+            </button>
+            <button type="button" class="home-ritual-card" data-ritual="camp-fire">
+              <strong>캠핑 불멍</strong>
+              <span>야간 · 장작소리 · 불멍</span>
+            </button>
+            <button type="button" class="home-ritual-card" data-ritual="sleep-box">
+              <strong>잠들기 10분</strong>
+              <span>호흡 · 타이머 · 오르골</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-section">
+          <div class="home-section-head">
+            <h3>16가지 피젯 도구</h3>
+            <span id="home-visited-badge">0 / 16 체험</span>
+          </div>
+          <div class="home-toy-grid" id="home-toy-grid"></div>
+        </div>
+      </section>
+
       <!-- 1. Bubble Wrap & Pop-It -->
-      <section class="toy-panel is-active" id="panel-bubble" data-toy="bubble" aria-label="무한 뽁뽁이">
+      <section class="toy-panel" id="panel-bubble" data-toy="bubble" aria-label="무한 뽁뽁이">
         <div class="panel-header">
           <div>
             <h2>무한 뽁뽁이</h2>
@@ -583,9 +630,17 @@
       </section>
     </main>
 
-    <!-- Scrollable Thumb-Reachable Dock (10 Toys) -->
+    <!-- Scrollable Thumb-Reachable Dock (Home + 16 Toys) -->
     <nav class="toy-dock" id="toy-dock" aria-label="피젯 도구 선택">
-      <button type="button" class="dock-item is-active" data-target="bubble" aria-current="page">
+      <button type="button" class="dock-item is-active" data-target="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5.5 9.5V20h13V9.5" />
+        </svg>
+        <span>홈</span>
+      </button>
+
+      <button type="button" class="dock-item" data-target="bubble">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" />
           <circle cx="8" cy="16" r="3" /><circle cx="16" cy="16" r="3" />
