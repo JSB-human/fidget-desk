@@ -138,54 +138,85 @@
       pondCtx.restore();
     });
 
+    // Soft moonlight / skylight shimmer reflection on the deep water surface
+    const moonX = w * (0.28 + Math.sin(now * 0.4) * 0.03);
+    const moonY = h * 0.24;
+    const moonGrad = pondCtx.createRadialGradient(moonX, moonY, 0, moonX, moonY, w * 0.42);
+    moonGrad.addColorStop(0, 'rgba(220, 245, 255, 0.14)');
+    moonGrad.addColorStop(0.45, 'rgba(150, 210, 225, 0.05)');
+    moonGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    pondCtx.fillStyle = moonGrad;
+    pondCtx.fillRect(0, 0, w, h);
+
     // Swimming articulated Koi fish beneath the water surface
     koiFish.forEach((k) => drawKoi(k, w, h, now));
 
-    // Gentle moving sunlight caustic pools
-    pondCtx.fillStyle = 'rgba(220, 250, 255, 0.045)';
-    pondCtx.beginPath();
-    pondCtx.arc(w * (0.28 + Math.sin(now * 0.6) * 0.03), h * 0.26, w * 0.19, 0, Math.PI * 2);
-    pondCtx.fill();
-
-    // Floating stylized lotus leaf (수련 잎) with veins & glistening dewdrops
-    const lx = w * 0.76 + Math.sin(now * 0.9) * 3;
-    const ly = h * 0.74 + Math.cos(now * 0.7) * 3;
-    const lr = Math.min(w, h) * 0.115;
+    // Organic wavy lotus pad (수련 잎) + delicate blooming pale-pink lotus flower
+    const lx = w * 0.74 + Math.sin(now * 0.8) * 3;
+    const ly = h * 0.74 + Math.cos(now * 0.65) * 3;
+    const lr = Math.min(w, h) * 0.125;
     pondCtx.save();
     pondCtx.translate(lx, ly);
-    pondCtx.rotate(-0.4 + Math.sin(now * 0.5) * 0.05);
+    pondCtx.rotate(-0.45 + Math.sin(now * 0.45) * 0.04);
+
+    // Soft underwater shadow
     pondCtx.beginPath();
-    pondCtx.arc(4, 7, lr, 0.22, Math.PI * 2 - 0.22);
-    pondCtx.lineTo(4, 7);
-    pondCtx.fillStyle = 'rgba(8, 22, 26, 0.38)';
+    pondCtx.arc(5, 9, lr * 1.02, 0.24, Math.PI * 2 - 0.24);
+    pondCtx.lineTo(5, 9);
+    pondCtx.fillStyle = 'rgba(2, 10, 14, 0.44)';
     pondCtx.fill();
-    const lGrad = pondCtx.createRadialGradient(-lr * 0.2, -lr * 0.2, 2, 0, 0, lr);
-    lGrad.addColorStop(0, '#78B088');
-    lGrad.addColorStop(0.65, '#4A7C5B');
-    lGrad.addColorStop(1, '#31573F');
+
+    // Rich botanical lotus pad body
+    const lGrad = pondCtx.createRadialGradient(-lr * 0.25, -lr * 0.25, 2, 0, 0, lr);
+    lGrad.addColorStop(0, '#6B9E78');
+    lGrad.addColorStop(0.55, '#3E6E50');
+    lGrad.addColorStop(1, '#244532');
     pondCtx.beginPath();
     pondCtx.arc(0, 0, lr, 0.22, Math.PI * 2 - 0.22);
     pondCtx.lineTo(0, 0);
     pondCtx.closePath();
     pondCtx.fillStyle = lGrad;
     pondCtx.fill();
-    // Radiating leaf veins
-    pondCtx.strokeStyle = 'rgba(200, 240, 210, 0.25)';
-    pondCtx.lineWidth = 1.2;
-    for (let v = 0; v < 7; v++) {
-      const a = 0.55 + v * 0.85;
+
+    // Delicate botanical veins
+    pondCtx.strokeStyle = 'rgba(190, 235, 200, 0.2)';
+    pondCtx.lineWidth = 1.1;
+    for (let v = 0; v < 9; v++) {
+      const a = 0.42 + v * 0.68;
       pondCtx.beginPath();
       pondCtx.moveTo(0, 0);
-      pondCtx.lineTo(Math.cos(a) * lr * 0.86, Math.sin(a) * lr * 0.86);
+      pondCtx.quadraticCurveTo(Math.cos(a + 0.1) * lr * 0.5, Math.sin(a + 0.1) * lr * 0.5, Math.cos(a) * lr * 0.88, Math.sin(a) * lr * 0.88);
       pondCtx.stroke();
     }
-    // Two glistening dewdrops on lotus leaf
-    [[-lr * 0.34, -lr * 0.22, 3.6], [lr * 0.16, lr * 0.34, 2.5]].forEach(([dx, dy, dr]) => {
+
+    // Blooming pale-pink lotus flower nestled on the pad
+    const fx = -lr * 0.22;
+    const fy = -lr * 0.16;
+    const fr = lr * 0.34;
+    for (let p = 0; p < 8; p++) {
+      const pa = (p / 8) * Math.PI * 2 + now * 0.04;
+      pondCtx.save();
+      pondCtx.translate(fx, fy);
+      pondCtx.rotate(pa);
+      const pGrad = pondCtx.createLinearGradient(0, 0, fr, 0);
+      pGrad.addColorStop(0, '#F5C6CE');
+      pGrad.addColorStop(1, '#FFF6F8');
+      pondCtx.fillStyle = pGrad;
       pondCtx.beginPath();
-      pondCtx.arc(dx, dy, dr, 0, Math.PI * 2);
-      pondCtx.fillStyle = 'rgba(235, 252, 255, 0.78)';
+      pondCtx.ellipse(fr * 0.52, 0, fr * 0.52, fr * 0.22, 0, 0, Math.PI * 2);
       pondCtx.fill();
-    });
+      pondCtx.restore();
+    }
+    pondCtx.beginPath();
+    pondCtx.arc(fx, fy, fr * 0.22, 0, Math.PI * 2);
+    pondCtx.fillStyle = '#F2C96B';
+    pondCtx.fill();
+
+    // Single glistening dewdrop
+    pondCtx.beginPath();
+    pondCtx.arc(lr * 0.32, lr * 0.24, 3.2, 0, Math.PI * 2);
+    pondCtx.fillStyle = 'rgba(235, 252, 255, 0.78)';
+    pondCtx.fill();
     pondCtx.restore();
 
     for (let i = pondRipples.length - 1; i >= 0; i--) {

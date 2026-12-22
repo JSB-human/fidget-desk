@@ -10,6 +10,9 @@
   <title>손끝 작업실 — ASMR 피젯 데스크</title>
   <meta name="description" content="뽁뽁이, 팝잇, 기계식 키캡, 스위치, 다이얼, 모래, 지퍼, 물방울 연못, 칼림바, 뉴턴 진자, 종이 찢기까지. 모바일 손끝 ASMR 피젯 데스크." />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -94,34 +97,34 @@
       <section class="toy-panel toy-panel-home is-active" id="panel-home" data-toy="home" aria-label="손끝 작업실 메인 화면">
         <div class="home-hero">
           <div class="home-hero-copy">
-            <h2>잠시, 손끝에 집중하는 시간</h2>
-            <p>16가지 촉감 피젯과 4채널 ASMR 스튜디오</p>
+            <h2>잠시, 손끝에<br />머무는 시간</h2>
+            <p>16가지 촉감 피젯과 4채널 ASMR 아틀리에</p>
           </div>
           <div class="home-hero-actions">
-            <button type="button" class="pill-btn accent home-cta" id="home-random">랜덤 피젯 시작</button>
-            <button type="button" class="pill-btn home-cta" id="home-open-mixer">ASMR 믹서</button>
+            <button type="button" class="pill-btn accent home-cta" id="home-random">랜덤 피젯</button>
+            <button type="button" class="pill-btn home-cta" id="home-open-mixer">사운드 믹서</button>
           </div>
         </div>
 
         <div class="home-section">
           <div class="home-section-head">
-            <h3>원터치 분위기 프리셋</h3>
-            <span>조명 · 소리 · 도구 한 번에</span>
+            <h3>분위기 프리셋</h3>
+            <span>조명 · 공간음 · 도구</span>
           </div>
           <div class="home-rituals">
-            <button type="button" class="home-ritual-card" data-ritual="rainy-pond">
+            <button type="button" class="home-ritual-card ritual-rain" data-ritual="rainy-pond">
               <strong>비 오는 연못</strong>
               <span>야간 · 빗소리 · 연못</span>
             </button>
-            <button type="button" class="home-ritual-card" data-ritual="focus-keys">
+            <button type="button" class="home-ritual-card ritual-focus" data-ritual="focus-keys">
               <strong>집중 타건</strong>
               <span>숲속 · 백색소음 · 키캡</span>
             </button>
-            <button type="button" class="home-ritual-card" data-ritual="camp-fire">
+            <button type="button" class="home-ritual-card ritual-fire" data-ritual="camp-fire">
               <strong>캠핑 불멍</strong>
               <span>야간 · 장작소리 · 불멍</span>
             </button>
-            <button type="button" class="home-ritual-card" data-ritual="sleep-box">
+            <button type="button" class="home-ritual-card ritual-sleep" data-ritual="sleep-box">
               <strong>잠들기 10분</strong>
               <span>호흡 · 타이머 · 오르골</span>
             </button>
@@ -466,10 +469,15 @@
 
         <div class="tear-stage" id="tear-stage">
           <div class="tear-underlay" id="tear-underlay">
+            <div class="tear-monolith" aria-hidden="true"></div>
             <span class="tear-under-text" id="tear-under-text">깔끔하게 뜯어졌어요</span>
           </div>
           <div class="tear-sheet" id="tear-sheet">
             <div class="tear-perf-line" aria-hidden="true"></div>
+            <div class="tear-stationery-meta" aria-hidden="true">
+              <span class="tear-kicker">ATELIER PAPER · NO. 01</span>
+              <span class="tear-serif">손끝 작업실</span>
+            </div>
             <div class="tear-handle" id="tear-handle">
               <span class="tear-grip-bar" aria-hidden="true"></span>
               <span id="tear-handle-label">아래로 당겨 찢기</span>
