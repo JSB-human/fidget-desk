@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fidget-desk-v9-aaa';
+const CACHE_NAME = 'fidget-desk-v10-aaa';
 const ASSETS = [
   './',
   './index.html',

@@ -83,18 +83,23 @@ class FidgetSoundEngine {
       this.dryBus = this.ctx.createGain();
       this.dryBus.gain.value = 0.92;
 
-      // Short cozy wooden-room stereo convolution reverb
+      // Short cozy wooden-room stereo convolution reverb with subtle Haas stereo widening
       this.convolver = this.ctx.createConvolver();
       this.convolver.buffer = this._createRoomImpulse(
         this.roomMode === 'hall' ? 1.55 : 0.42,
         this.roomMode === 'hall' ? 1.85 : 2.8
       );
       this.wetBus = this.ctx.createGain();
-      this.wetBus.gain.value = this.roomMode === 'close' ? 0.04 : this.roomMode === 'hall' ? 0.42 : 0.22;
+      this.wetBus.gain.value = this.roomMode === 'close' ? 0.04 : this.roomMode === 'hall' ? 0.42 : 0.24;
+
+      const wetHighPass = this.ctx.createBiquadFilter();
+      wetHighPass.type = 'highpass';
+      wetHighPass.frequency.value = 140;
 
       this.dryBus.connect(this.lowShelf);
       this.wetBus.connect(this.convolver);
-      this.convolver.connect(this.lowShelf);
+      this.convolver.connect(wetHighPass);
+      wetHighPass.connect(this.lowShelf);
 
       // Live waveform analyser
       this.analyser = this.ctx.createAnalyser();
@@ -1087,6 +1092,25 @@ class FidgetSoundEngine {
     bp.connect(g);
     g.connect(out);
     n.start(t, 0, 0.45);
+  }
+
+  playStoneSettle(pan = 0) {
+    this.vibrate(14);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.enabled) return;
+    const t = ctx.currentTime;
+    const out = this._out(pan, 0.4);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, t);
+    osc.frequency.exponentialRampToValueAtTime(64, t + 0.065);
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + 0.08);
   }
 
   // ===========================

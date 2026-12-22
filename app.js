@@ -1125,6 +1125,8 @@
   const sandFrame = document.getElementById('sand-frame');
   const sandCanvas = document.getElementById('sand-canvas');
   const sandCtx = sandCanvas.getContext('2d');
+  const sandLayer = document.createElement('canvas');
+  const sandLayerCtx = sandLayer.getContext('2d');
   const sandToolBtns = Array.from(document.querySelectorAll('[data-sand-tool]'));
   const sandClearBtn = document.getElementById('sand-clear');
   const sandPaletteBtn = document.getElementById('sand-palette');
@@ -1137,6 +1139,7 @@
   let sandPaletteIdx = 0;
   let sandTool = 'rake';
   let sandDrawing = false;
+  let draggedStoneIdx = -1;
   let lastSandPt = null;
   let sandStones = [];
 
@@ -1147,20 +1150,30 @@
     return SAND_PALETTES[sandPaletteIdx];
   }
 
+  function compositeSand() {
+    if (!sandCanvas.width || !sandCanvas.height) return;
+    sandCtx.clearRect(0, 0, sandCanvas.width, sandCanvas.height);
+    sandCtx.drawImage(sandLayer, 0, 0);
+    sandStones.forEach(drawStone);
+  }
+
   function fillFreshSand() {
     const w = sandCanvas.width;
     const h = sandCanvas.height;
     if (!w || !h) return;
+    sandLayer.width = w;
+    sandLayer.height = h;
     const colors = getSandColors();
-    sandCtx.fillStyle = colors.base;
-    sandCtx.fillRect(0, 0, w, h);
+    sandLayerCtx.fillStyle = colors.base;
+    sandLayerCtx.fillRect(0, 0, w, h);
 
-    const count = Math.floor((w * h) / 45);
+    const count = Math.floor((w * h) / 38);
     for (let i = 0; i < count; i++) {
-      sandCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(20,15,10,0.09)';
-      sandCtx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+      const m = i % 11;
+      sandLayerCtx.fillStyle = m === 0 ? 'rgba(255,255,248,0.34)' : i % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(20,15,10,0.09)';
+      sandLayerCtx.fillRect(Math.random() * w, Math.random() * h, m === 0 ? 1.8 : 1.4, m === 0 ? 1.8 : 1.4);
     }
-    sandStones.forEach(drawStone);
+    compositeSand();
   }
 
   function drawStone(st) {
@@ -1187,19 +1200,19 @@
     const colors = getSandColors();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     [18, 36, 54].forEach((r) => {
-      sandCtx.beginPath();
-      sandCtx.arc(cx - 1.5 * dpr, cy - 1.5 * dpr, r * dpr, 0, Math.PI * 2);
-      sandCtx.strokeStyle = colors.light;
-      sandCtx.lineWidth = 5 * dpr;
-      sandCtx.stroke();
+      sandLayerCtx.beginPath();
+      sandLayerCtx.arc(cx - 1.5 * dpr, cy - 1.5 * dpr, r * dpr, 0, Math.PI * 2);
+      sandLayerCtx.strokeStyle = colors.light;
+      sandLayerCtx.lineWidth = 5 * dpr;
+      sandLayerCtx.stroke();
 
-      sandCtx.beginPath();
-      sandCtx.arc(cx + 1.5 * dpr, cy + 1.5 * dpr, r * dpr, 0, Math.PI * 2);
-      sandCtx.strokeStyle = colors.dark;
-      sandCtx.lineWidth = 4 * dpr;
-      sandCtx.stroke();
+      sandLayerCtx.beginPath();
+      sandLayerCtx.arc(cx + 1.5 * dpr, cy + 1.5 * dpr, r * dpr, 0, Math.PI * 2);
+      sandLayerCtx.strokeStyle = colors.dark;
+      sandLayerCtx.lineWidth = 4 * dpr;
+      sandLayerCtx.stroke();
     });
-    sandStones.forEach(drawStone);
+    compositeSand();
   }
 
   function resizeSandCanvas() {
@@ -1232,33 +1245,33 @@
     const offsets = sandTool === 'rake' ? [-14 * dpr, 0, 14 * dpr] : [0];
     const width = sandTool === 'rake' ? 6 * dpr : 16 * dpr;
 
-    sandCtx.lineCap = 'round';
-    sandCtx.lineJoin = 'round';
+    sandLayerCtx.lineCap = 'round';
+    sandLayerCtx.lineJoin = 'round';
     offsets.forEach((off) => {
       const ox = nx * off;
       const oy = ny * off;
-      sandCtx.beginPath();
-      sandCtx.moveTo(p1.x + ox - 2 * dpr, p1.y + oy - 2 * dpr);
-      sandCtx.lineTo(p2.x + ox - 2 * dpr, p2.y + oy - 2 * dpr);
-      sandCtx.strokeStyle = colors.light;
-      sandCtx.lineWidth = width + 3 * dpr;
-      sandCtx.stroke();
+      sandLayerCtx.beginPath();
+      sandLayerCtx.moveTo(p1.x + ox - 2 * dpr, p1.y + oy - 2 * dpr);
+      sandLayerCtx.lineTo(p2.x + ox - 2 * dpr, p2.y + oy - 2 * dpr);
+      sandLayerCtx.strokeStyle = colors.light;
+      sandLayerCtx.lineWidth = width + 3 * dpr;
+      sandLayerCtx.stroke();
 
-      sandCtx.beginPath();
-      sandCtx.moveTo(p1.x + ox + 1.5 * dpr, p1.y + oy + 1.5 * dpr);
-      sandCtx.lineTo(p2.x + ox + 1.5 * dpr, p2.y + oy + 1.5 * dpr);
-      sandCtx.strokeStyle = colors.dark;
-      sandCtx.lineWidth = width;
-      sandCtx.stroke();
+      sandLayerCtx.beginPath();
+      sandLayerCtx.moveTo(p1.x + ox + 1.5 * dpr, p1.y + oy + 1.5 * dpr);
+      sandLayerCtx.lineTo(p2.x + ox + 1.5 * dpr, p2.y + oy + 1.5 * dpr);
+      sandLayerCtx.strokeStyle = colors.dark;
+      sandLayerCtx.lineWidth = width;
+      sandLayerCtx.stroke();
 
-      sandCtx.beginPath();
-      sandCtx.moveTo(p1.x + ox, p1.y + oy);
-      sandCtx.lineTo(p2.x + ox, p2.y + oy);
-      sandCtx.strokeStyle = colors.base;
-      sandCtx.lineWidth = width * 0.55;
-      sandCtx.stroke();
+      sandLayerCtx.beginPath();
+      sandLayerCtx.moveTo(p1.x + ox, p1.y + oy);
+      sandLayerCtx.lineTo(p2.x + ox, p2.y + oy);
+      sandLayerCtx.strokeStyle = colors.base;
+      sandLayerCtx.lineWidth = width * 0.55;
+      sandLayerCtx.stroke();
     });
-    sandStones.forEach(drawStone);
+    compositeSand();
   }
 
   function getSandCoords(e) {
@@ -1271,6 +1284,17 @@
 
   sandCanvas.addEventListener('pointerdown', (e) => {
     const pt = getSandCoords(e);
+    // Check if user grabbed an existing stone to drag it across the sand
+    const hitIdx = sandStones.findIndex((st) => Math.hypot(pt.x - st.x, pt.y - st.y) < Math.max(st.rx, st.ry) * 1.25);
+    if (hitIdx !== -1) {
+      draggedStoneIdx = hitIdx;
+      sandCanvas.setPointerCapture(e.pointerId);
+      lastSandPt = pt;
+      sound.startSandScrape();
+      sound.playStoneSettle(((pt.x / Math.max(1, sandCanvas.width)) - 0.5) * 1.1);
+      updateCounter(1);
+      return;
+    }
     if (sandTool === 'stone') {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       sandStones.push({
@@ -1281,7 +1305,7 @@
       });
       if (sandStones.length > 7) sandStones.shift();
       fillFreshSand();
-      sound.playKey('thock', false);
+      sound.playStoneSettle(((pt.x / Math.max(1, sandCanvas.width)) - 0.5) * 1.1);
       updateCounter(1);
       return;
     }
@@ -1300,8 +1324,23 @@
   });
 
   sandCanvas.addEventListener('pointermove', (e) => {
-    if (!sandDrawing || !lastSandPt) return;
     const pt = getSandCoords(e);
+    if (draggedStoneIdx !== -1 && lastSandPt) {
+      const dist = Math.hypot(pt.x - lastSandPt.x, pt.y - lastSandPt.y);
+      if (dist >= 2) {
+        const prevTool = sandTool;
+        sandTool = 'finger';
+        drawSandGroove(lastSandPt, pt);
+        sandTool = prevTool;
+        sandStones[draggedStoneIdx].x = pt.x;
+        sandStones[draggedStoneIdx].y = pt.y;
+        compositeSand();
+        sound.updateSandScrape(dist * 1.1);
+        lastSandPt = pt;
+      }
+      return;
+    }
+    if (!sandDrawing || !lastSandPt) return;
     const dist = Math.hypot(pt.x - lastSandPt.x, pt.y - lastSandPt.y);
     if (dist >= 2) {
       drawSandGroove(lastSandPt, pt);
@@ -1311,6 +1350,12 @@
   });
 
   function endSandDraw() {
+    if (draggedStoneIdx !== -1) {
+      draggedStoneIdx = -1;
+      lastSandPt = null;
+      sound.stopSandScrape();
+      return;
+    }
     if (!sandDrawing) return;
     sandDrawing = false;
     lastSandPt = null;

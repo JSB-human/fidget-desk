@@ -410,9 +410,10 @@
   let cradleMode = 'cradle'; // 'cradle' | 'beads'
   let cradleAnimId = null;
 
-  // 5 pendulum balls: angle (rad) & angular velocity
+  // 5 pendulum balls: angle (rad) & angular velocity + impact flash sparks
   const BALL_COUNT = 5;
   const pendulums = Array.from({ length: BALL_COUNT }, () => ({ a: 0, v: 0 }));
+  const impactFlashes = [];
   let draggedBall = -1;
 
   // Bouncy beads physics state
@@ -490,7 +491,11 @@
             pendulums[i].v = pendulums[i + 1].v * 0.992;
             pendulums[i + 1].v = tmp * 0.992;
             if (impact > 0.014) {
-              sound.playChromeClack(Math.min(1, impact * 12));
+              const { r, len, topY, startX } = getCradleGeom();
+              const fx = startX + (i + 0.5) * r * 2.02 + Math.sin(mid) * len;
+              const fy = topY + Math.cos(mid) * len;
+              impactFlashes.push({ x: fx, y: fy, life: 1.0 });
+              sound.playChromeClack(Math.min(1, impact * 12), ((i / 4) - 0.5) * 0.7);
             }
           }
         }
@@ -599,16 +604,36 @@
         cradleCtx.lineWidth = 2;
         cradleCtx.stroke();
 
-        // Chrome steel sphere
-        const grad = cradleCtx.createRadialGradient(bx - r * 0.35, by - r * 0.35, r * 0.08, bx, by, r);
+        // Studio mirror-chrome steel sphere with softbox & brass rim bounce
+        const grad = cradleCtx.createRadialGradient(bx - r * 0.34, by - r * 0.38, r * 0.06, bx, by, r);
         grad.addColorStop(0, '#FFFFFF');
-        grad.addColorStop(0.32, '#DCE2E8');
-        grad.addColorStop(0.76, '#6A737C');
-        grad.addColorStop(1, '#2B3036');
+        grad.addColorStop(0.24, '#EEF2F6');
+        grad.addColorStop(0.54, '#8A949E');
+        grad.addColorStop(0.82, '#343A40');
+        grad.addColorStop(0.95, '#766143');
+        grad.addColorStop(1, '#262B30');
         cradleCtx.beginPath();
         cradleCtx.arc(bx, by, r, 0, Math.PI * 2);
         cradleCtx.fillStyle = grad;
         cradleCtx.fill();
+
+        // Crisp overhead studio softbox specular glint
+        cradleCtx.beginPath();
+        cradleCtx.ellipse(bx - r * 0.32, by - r * 0.36, r * 0.24, r * 0.13, -0.6, 0, Math.PI * 2);
+        cradleCtx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        cradleCtx.fill();
+      }
+
+      // Render crisp collision flash rings
+      for (let f = impactFlashes.length - 1; f >= 0; f--) {
+        const fl = impactFlashes[f];
+        fl.life -= 0.12;
+        if (fl.life <= 0) { impactFlashes.splice(f, 1); continue; }
+        cradleCtx.beginPath();
+        cradleCtx.arc(fl.x, fl.y, (1 - fl.life) * r * 1.4 + 4, 0, Math.PI * 2);
+        cradleCtx.strokeStyle = `rgba(255, 240, 200, ${fl.life * 0.8})`;
+        cradleCtx.lineWidth = 2.2;
+        cradleCtx.stroke();
       }
     } else {
       stepBeads();
@@ -1065,10 +1090,21 @@
       slimeCtx.restore();
     }
 
-    // Glossy specular highlight arc
+    // Subsurface scattering (SSS) inner rim glow + dual glossy specular highlights
+    traceBlob(0, 0);
+    slimeCtx.strokeStyle = slimeMode === 'clear' ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 246, 224, 0.42)';
+    slimeCtx.lineWidth = 3.2;
+    slimeCtx.stroke();
+
+    const avgShift = slimeNodes[0].rOffset * 0.25;
     slimeCtx.beginPath();
-    slimeCtx.ellipse(cx - baseR * 0.28, cy - baseR * 0.34, baseR * 0.24, baseR * 0.11, -0.5, 0, Math.PI * 2);
-    slimeCtx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+    slimeCtx.ellipse(cx - baseR * 0.28 + avgShift, cy - baseR * 0.34, baseR * 0.26, baseR * 0.11, -0.5, 0, Math.PI * 2);
+    slimeCtx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+    slimeCtx.fill();
+
+    slimeCtx.beginPath();
+    slimeCtx.ellipse(cx + baseR * 0.32, cy + baseR * 0.36, baseR * 0.14, baseR * 0.06, -0.5, 0, Math.PI * 2);
+    slimeCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
     slimeCtx.fill();
 
     slimeAnimId = requestAnimationFrame(renderSlime);
@@ -1222,18 +1258,34 @@
       inkCtx.lineCap = 'round';
       inkCtx.lineJoin = 'round';
       inkCtx.strokeStyle = strokeColor();
-      inkCtx.lineWidth = lastInkWidth;
-      inkCtx.beginPath();
-      inkCtx.moveTo(lastInkPt.x, lastInkPt.y);
-      inkCtx.lineTo(pt.x, pt.y);
-      inkCtx.stroke();
 
-      // Subtle ink feather halo on slow strokes
-      if (dist < 9 * dpr) {
-        inkCtx.globalAlpha = 0.14;
-        inkCtx.lineWidth = lastInkWidth * 1.45;
-        inkCtx.stroke();
+      // Authentic dry-brush split bristles (갈필) on fast strokes vs rich solid ink on slow strokes
+      if (dist > 11 * dpr) {
+        const nx = -(pt.y - lastInkPt.y) / dist;
+        const ny = (pt.x - lastInkPt.x) / dist;
+        [-0.48, -0.24, 0, 0.24, 0.48].forEach((off, idx) => {
+          const ox = nx * lastInkWidth * off;
+          const oy = ny * lastInkWidth * off;
+          inkCtx.beginPath();
+          inkCtx.moveTo(lastInkPt.x + ox, lastInkPt.y + oy);
+          inkCtx.lineTo(pt.x + ox, pt.y + oy);
+          inkCtx.lineWidth = Math.max(1.2 * dpr, lastInkWidth * (idx === 2 ? 0.22 : 0.14));
+          inkCtx.globalAlpha = idx === 2 ? 0.85 : 0.62;
+          inkCtx.stroke();
+        });
         inkCtx.globalAlpha = 1;
+      } else {
+        inkCtx.lineWidth = lastInkWidth;
+        inkCtx.beginPath();
+        inkCtx.moveTo(lastInkPt.x, lastInkPt.y);
+        inkCtx.lineTo(pt.x, pt.y);
+        inkCtx.stroke();
+        if (dist < 8 * dpr) {
+          inkCtx.globalAlpha = 0.14;
+          inkCtx.lineWidth = lastInkWidth * 1.48;
+          inkCtx.stroke();
+          inkCtx.globalAlpha = 1;
+        }
       }
 
       sound.updateBrush(dist, inkMode === 'water');
