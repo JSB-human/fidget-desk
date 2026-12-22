@@ -52,8 +52,8 @@
   // ===========================
   // Topbar Controls & Mixer Sheet + Persisted Settings
   // ===========================
-  const PREFS_KEY = 'fidget_desk_prefs_v2';
-  let prefs = { theme: 'night', haptic: true, room: 'desk', tone: 'balanced', vol: 88 };
+  const PREFS_KEY = 'fidget_desk_prefs_v3';
+  let prefs = { theme: 'day', haptic: true, room: 'desk', tone: 'balanced', vol: 88 };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved) prefs = { ...prefs, ...saved };
@@ -147,8 +147,8 @@
   }
 
   // Restore saved preferences on boot
-  const THEME_COLORS = { night: '#0C101B', day: '#EEF1F6', moss: '#0D1917' };
-  const THEME_NAMES = { night: '밤의 벨벳 (ASMR)', day: '새벽 안개 (이슬)', moss: '숲의 이슬 (유칼립투스)' };
+  const THEME_COLORS = { day: '#FBF7F2', night: '#16110F', moss: '#F1F4EE' };
+  const THEME_NAMES = { day: '버터 피치 (골든아워)', night: '캔들라이트 에스프레소', moss: '말차 오트 크림' };
   if (prefs.theme && THEME_COLORS[prefs.theme]) {
     document.body.setAttribute('data-theme', prefs.theme);
     btnTheme.setAttribute('aria-pressed', String(prefs.theme !== 'day'));
