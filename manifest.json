@@ -1,11 +1,11 @@
 {
-  "name": "손끝 작업실 — ASMR 피젯 데스크",
+  "name": "손끝 작업실",
   "short_name": "손끝 작업실",
-  "description": "14가지 감각적 ASMR 피젯 도구와 4채널 사운드 믹서",
+  "description": "누르고 돌리고 주무르는 입체 피젯 14가지",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#EDE8DF",
-  "theme_color": "#EDE8DF",
+  "background_color": "#2F6F6B",
+  "theme_color": "#2F6F6B",
   "icons": [
     {
       "src": "icon.svg",

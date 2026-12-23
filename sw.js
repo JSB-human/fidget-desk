@@ -1,14 +1,26 @@
-const CACHE_NAME = 'fidget-desk-v19';
+const CACHE_NAME = 'fidget-desk-v20';
+const TOYS = ['bubble', 'keys', 'switches', 'safe', 'spinner', 'slime', 'cradle', 'dice', 'sand', 'pond', 'ink', 'kalimba', 'musicbox', 'fire'];
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './sound.js',
-  './art.js',
   './app.js',
-  './toys-extra.js',
   './manifest.json',
   './icon.svg'
+];
+// 입체 도구: 화면이 뜬 다음 천천히 받아 두어 연결이 끊겨도 만질 수 있게 한다
+const HEAVY = [
+  './vendor/three.module.min.js',
+  './vendor/three.core.min.js',
+  './vendor/cannon-es.min.js',
+  './toys/kit.js',
+  './toys/world.js',
+  './toys/foley.js',
+  ...TOYS.map((id) => `./toys/${id}.js`),
+  ...TOYS.map((id) => `./img/${id}.webp?v=20`),
+  './img/keys-wide.webp?v=20',
+  ...['pond', 'keys', 'fire', 'musicbox'].map((id) => `./img/mood-${id}.webp`)
 ];
 
 self.addEventListener('install', (e) => {
@@ -20,10 +32,11 @@ self.addEventListener('activate', (e) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() => { caches.open(CACHE_NAME).then((c) => Promise.allSettled(HEAVY.map((u) => c.add(u)))); })
   );
 });
 
-// Network-first strategy: always get fresh updates online, fall back to cache offline
+// 늘 새것을 먼저 받고, 연결이 끊기면 담아 둔 것을 쓴다
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // 광고와 글꼴은 건드리지 않는다
   e.respondWith(
@@ -35,6 +48,6 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

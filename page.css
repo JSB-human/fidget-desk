@@ -27,3 +27,5 @@ li{margin:6px 0}
 .ad[hidden],.ad:has(ins[data-ad-status="unfilled"]){display:none}
 footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:15px}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+.toys th[scope=row]{width:84px;text-align:center;vertical-align:middle}.toys th img{display:block;margin:0 auto 4px;width:64px;height:64px;object-fit:contain}

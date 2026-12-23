@@ -7,56 +7,46 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>손끝 작업실 — ASMR 피젯 데스크</title>
-  <meta name="description" content="이어폰을 끼고 즐기는 16가지 감각 ASMR 피젯 데스크. 뽁뽁이, 키캡, 연못, 칼림바, 오르골, 슬라임, 4채널 사운드 믹서." />
+  <title>손끝 작업실 | 만지고 듣는 14가지 피젯</title>
+  <meta name="description" content="뽁뽁이, 키캡, 금고, 스피너, 슬라임, 오르골까지. 화면 속 물건 14가지를 진짜처럼 누르고 돌리고 주무르는 무료 피젯입니다. 설치 없이 바로 만져 보세요." />
   <link rel="canonical" href="https://fidget.jsbean.art/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fidget.jsbean.art/" />
-  <meta property="og:title" content="손끝 작업실: 만지고 듣는 16가지 피젯" />
-  <meta property="og:description" content="뽁뽁이, 키캡, 칼림바, 오르골, 불멍까지. 서랍을 열고 아무거나 만져 보세요." />
+  <meta property="og:title" content="손끝 작업실: 만지고 듣는 14가지 피젯" />
+  <meta property="og:description" content="누르면 터지고, 돌리면 돌고, 주무르면 늘어납니다. 서랍을 열고 아무거나 만져 보세요." />
   <meta property="og:image" content="https://fidget.jsbean.art/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body data-theme="day">
   <div class="app-shell">
-    <!-- Top Compact Bar -->
     <header class="topbar">
-      <button type="button" class="brand" id="btn-all-toys" aria-label="전체 16가지 도구 보기" title="전체 도구 서랍">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="9" cy="9" r="3.5" />
-            <circle cx="16.5" cy="15.5" r="3" />
-            <path d="M15.5 7.5h3M17 6v3" />
-          </svg>
-        </span>
-        <div class="brand-text">
-          <h1>손끝 작업실 <span class="brand-count">16</span></h1>
-          <p class="tap-counter" aria-live="polite"><span id="tap-count">0</span>회 만짐</p>
-        </div>
+      <button type="button" class="brand" id="btn-all-toys" aria-label="도구 서랍 열기">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><circle cx="17" cy="17" r="4"/></svg></span>
+        <span class="brand-text"><strong id="brand-title">손끝 작업실</strong><small><span id="tap-count">0</span>번 만짐</small></span>
       </button>
 
       <div class="topbar-controls">
-        <button type="button" class="icon-btn" id="btn-loop" aria-label="ASMR 리듬 루프 녹음" aria-pressed="false" title="리듬 루프 녹음 (최대 6초)">
+        <button type="button" class="icon-btn" id="btn-loop" aria-label="내 손 소리 되풀이" aria-pressed="false" title="내 손 소리 되풀이">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 2l4 4-4 4" />
             <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
             <path d="M7 22l-4-4 4-4" />
             <path d="M21 13v1a4 4 0 0 1-4 4H3" />
           </svg>
-          <span class="btn-label" id="loop-label">루프</span>
+          <span class="btn-label" id="loop-label">되풀이</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-mixer" aria-label="배경 ASMR 믹서 열기" aria-pressed="false" title="ASMR 믹서">
+        <button type="button" class="icon-btn" id="btn-mixer" aria-label="배경 소리 고르기" aria-pressed="false" title="배경 소리">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" />
           </svg>
-          <span class="btn-label" id="mixer-label">믹서</span>
+          <span class="btn-label" id="mixer-label">배경 소리</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-haptic" aria-label="진동 피드백 전환" aria-pressed="true" title="진동">
+        <button type="button" class="icon-btn" id="btn-haptic" aria-label="진동 켜기 또는 끄기" aria-pressed="true" title="진동">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="7" y="4" width="10" height="16" rx="2" />
             <path d="M3 8v8M21 8v8" />
@@ -74,7 +64,7 @@
           </svg>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-theme" aria-label="데스크 조명 전환" aria-pressed="false" title="야간 데스크">
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="조명 바꾸기" aria-pressed="false" title="조명">
           <svg class="icon-day" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
           </svg>
@@ -86,818 +76,112 @@
       </div>
     </header>
 
-    <!-- Live Acoustic Waveform Strip + Optional Breathing Guide -->
     <div class="wave-strip" id="wave-strip" aria-hidden="true">
       <canvas id="wave-canvas"></canvas>
       <span class="breath-cue" id="breath-cue">천천히 들이마시기</span>
     </div>
-
-    <!-- Gentle Milestone Toast -->
     <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
 
-    <!-- Main Interactive Desk Stage -->
     <main class="desk-stage" id="desk-stage">
-      <!-- 0. Home Hub (Main Screen) -->
-      <section class="toy-panel toy-panel-home is-active" id="panel-home" data-toy="home" aria-label="손끝 작업실 메인 화면">
+      <section class="home" id="panel-home" aria-label="첫 화면">
         <div class="home-hero">
-          <h2>서랍을 열고<br />아무거나 만져 보세요</h2>
+          <h1>서랍을 열고<br />아무거나 만져 보세요</h1>
           <p>이어폰을 끼면 소리가 더 가깝게 들립니다.</p>
         </div>
 
         <div class="tray">
-          <div class="home-toy-grid" id="home-toy-grid"></div>
-          <p class="tray-label"><span id="home-visited-badge">0 / 16 만져 봤어요</span></p>
+          <div class="tray-grid" id="home-toy-grid"></div>
+          <p class="tray-label"><span id="home-visited-badge">0 / 14 만져 봤어요</span></p>
         </div>
 
-        <div class="home-hero-actions">
-          <button type="button" class="pill-btn accent home-cta" id="home-random">아무거나 꺼내기</button>
-          <button type="button" class="pill-btn home-cta" id="home-open-mixer">배경음 고르기</button>
+        <div class="home-actions">
+          <button type="button" class="btn accent" id="home-random">아무거나 꺼내기</button>
+          <button type="button" class="btn" id="home-open-mixer">배경 소리 고르기</button>
         </div>
 
-        <div class="home-section">
-          <div class="home-section-head">
-            <h3>분위기 통째로 켜기</h3>
-            <span>조명, 소리, 도구까지 한 번에</span>
-          </div>
-          <div class="home-rituals">
-            <button type="button" class="home-ritual-card ritual-rain" data-ritual="rainy-pond">
-              <strong>비 오는 연못</strong>
-              <span>야간 · 빗소리 · 연못</span>
-            </button>
-            <button type="button" class="home-ritual-card ritual-focus" data-ritual="focus-keys">
-              <strong>집중 타건</strong>
-              <span>숲속 · 백색소음 · 키캡</span>
-            </button>
-            <button type="button" class="home-ritual-card ritual-fire" data-ritual="camp-fire">
-              <strong>캠핑 불멍</strong>
-              <span>야간 · 장작소리 · 불멍</span>
-            </button>
-            <button type="button" class="home-ritual-card ritual-sleep" data-ritual="sleep-box">
-              <strong>잠들기 10분</strong>
-              <span>호흡 · 타이머 · 오르골</span>
-            </button>
+        <div class="home-moods">
+          <h2>분위기 한 번에 켜기</h2>
+          <div class="mood-grid">
+            <button type="button" class="mood" data-ritual="rainy-pond"><strong>비 오는 연못</strong><span>밤 조명과 빗소리</span></button>
+            <button type="button" class="mood" data-ritual="focus-keys"><strong>집중 타건</strong><span>숲 조명과 낮은 소음</span></button>
+            <button type="button" class="mood" data-ritual="camp-fire"><strong>캠핑 불멍</strong><span>밤 조명과 장작 소리</span></button>
+            <button type="button" class="mood" data-ritual="sleep-box"><strong>잠들기 10분</strong><span>오르골이 저절로 멎습니다</span></button>
           </div>
         </div>
 
         <section class="home-note" aria-label="어떤 도구부터 만질까요">
           <h2>어떤 도구부터 만질까요</h2>
           <h3>소리를 듣고 싶다면</h3>
-          <p>이어폰을 끼고 칼림바나 오르골부터 열어 보세요. 믹서에서 빗소리와 장작 소리를 함께 깔 수 있습니다.</p>
+          <p>이어폰을 끼고 칼림바나 오르골부터 열어 보세요. 위쪽 배경 소리 단추로 빗소리와 장작 소리를 함께 깔 수 있습니다.</p>
           <h3>손이 심심하다면</h3>
-          <p>뽁뽁이, 키캡, 지퍼처럼 바로 반응하는 도구가 좋습니다. 뽁뽁이는 손가락으로 문질러도 터집니다.</p>
+          <p>뽁뽁이, 키캡, 스피너처럼 바로 반응하는 도구가 좋습니다. 세게 튕기면 오래 돌고, 살살 누르면 소리도 작아집니다.</p>
           <h3>잠이 안 온다면</h3>
           <p>‘잠들기 10분’을 누르면 조명과 배경음, 오르골이 한 번에 켜집니다.</p>
-          <p><a href="guide/">16가지 도구 사용법 보기</a></p>
+          <p><a href="guide/">14가지 도구 사용법 보기</a></p>
           <aside class="ad" data-ad hidden aria-label="광고"></aside>
         </section>
         <nav class="site-links" aria-label="안내"><a href="guide/">도구 안내</a><a href="privacy/">개인정보 안내</a></nav>
       </section>
 
-      <!-- 1. Bubble Wrap & Pop-It -->
-      <section class="toy-panel" id="panel-bubble" data-toy="bubble" aria-label="무한 뽁뽁이">
-        <div class="panel-header">
-          <div>
-            <h2>무한 뽁뽁이</h2>
-            <p class="panel-hint">톡톡 누르거나 손가락으로 쭉 문질러 터뜨려보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="bubble-auto" aria-pressed="true">자동 복원</button>
-            <button type="button" class="pill-btn accent" id="bubble-reset">새 시트</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="뽁뽁이 종류">
-          <button type="button" class="seg-btn is-selected" data-bubble-mode="normal" role="radio" aria-checked="true">기본 시트</button>
-          <button type="button" class="seg-btn" data-bubble-mode="giant" role="radio" aria-checked="false">왕뽁뽁이</button>
-          <button type="button" class="seg-btn" data-bubble-mode="popit" role="radio" aria-checked="false">실리콘 팝잇</button>
-        </div>
-
-        <div class="bubble-tray" id="bubble-grid" role="group" aria-label="뽁뽁이 시트"></div>
-
-        <div class="panel-footer-bar">
-          <span>남은 방울 <strong id="bubble-left">30</strong> / <strong id="bubble-total">30</strong></span>
-          <span>시트 <strong id="bubble-sheets">1</strong>장째</span>
-        </div>
-      </section>
-
-      <!-- 2. Mechanical Switches + Spacebar + Melody -->
-      <section class="toy-panel" id="panel-keys" data-toy="keys" aria-label="기계식 키캡">
-        <div class="panel-header">
-          <div>
-            <h2>기계식 키캡</h2>
-            <p class="panel-hint">축과 멜로디 모드를 바꿔가며 타건감을 즐겨보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="keys-melody" aria-pressed="false">음계 연주</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="키보드 축 선택">
-          <button type="button" class="seg-btn is-selected" data-switch="thock" role="radio" aria-checked="true">조약돌</button>
-          <button type="button" class="seg-btn" data-switch="blue" role="radio" aria-checked="false">청축</button>
-          <button type="button" class="seg-btn" data-switch="red" role="radio" aria-checked="false">적축</button>
-          <button type="button" class="seg-btn" data-switch="brown" role="radio" aria-checked="false">갈축</button>
-        </div>
-
-        <div class="macropad-case">
-          <div class="macropad-bezel">
-            <div class="macropad-grid" id="macropad-grid"></div>
-            <button type="button" class="keycap keycap-space" id="keycap-space" aria-label="스페이스바">
-              <span class="keycap-top">
-                <span class="space-bar-line" aria-hidden="true"></span>
-                <span class="keycap-sub">SPACE</span>
-              </span>
-            </button>
-          </div>
-          <div class="macropad-meta">
-            <span id="switch-desc">도각도각 묵직한 크리미 조약돌 사운드</span>
-            <span class="kbd-hint" id="keys-cps">0 타/초</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Switchboard + Safety Flip-Guard + VU Meter -->
-      <section class="toy-panel" id="panel-switches" data-toy="switches" aria-label="스위치 보드">
-        <div class="panel-header">
-          <div>
-            <h2>스위치 보드</h2>
-            <p class="panel-hint">안전 커버를 열고 토글과 레버를 조작해보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="switches-all-off">모두 끄기</button>
-          </div>
-        </div>
-
-        <div class="switchboard-plate">
-          <!-- Power VU Meter Bar -->
-          <div class="vu-strip" aria-label="전력 게이지">
-            <span class="sb-caption">출력</span>
-            <div class="vu-bars" id="vu-bars" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-
-          <!-- Row 1: Metallic Toggle Switches -->
-          <div class="sb-group">
-            <div class="sb-row sb-toggles" id="sb-toggles"></div>
-          </div>
-
-          <!-- Row 2: Rocker, Safety Guard Toggle, Latch -->
-          <div class="sb-group sb-mid-row">
-            <div class="rocker-wrap">
-              <button type="button" class="rocker-switch" id="rocker-1" aria-pressed="false" aria-label="로커 스위치 1">
-                <span class="rocker-cap">
-                  <span class="rocker-mark-on">I</span>
-                  <span class="rocker-mark-off">O</span>
-                </span>
-              </button>
-              <span class="sb-caption">전원 A</span>
-            </div>
-
-            <div class="guard-wrap">
-              <div class="guard-housing" id="guard-housing">
-                <button type="button" class="guard-cover" id="guard-cover" aria-expanded="false" aria-label="안전 커버 열기">
-                  <span>안전 커버</span>
-                </button>
-                <button type="button" class="guard-switch" id="guard-switch" aria-pressed="false" aria-label="비상 스위치">
-                  <span class="guard-bat"></span>
-                </button>
-              </div>
-              <span class="sb-caption">비상 스위치</span>
-            </div>
-
-            <div class="latch-wrap">
-              <button type="button" class="latch-btn" id="latch-1" aria-pressed="false" aria-label="푸시 래치 버튼">
-                <span class="latch-led" aria-hidden="true"></span>
-                <span class="latch-cap">잠금</span>
-              </button>
-              <span class="sb-caption">래치</span>
-            </div>
-          </div>
-
-          <!-- Row 3: Detent Fader Slider -->
-          <div class="sb-group sb-fader-group">
-            <div class="fader-header">
-              <span class="sb-caption">단계 레버</span>
-              <span class="fader-readout" id="fader-val">3 / 6</span>
-            </div>
-            <div class="fader-track" id="fader-track" role="slider" tabindex="0" aria-label="단계 레버" aria-valuemin="0" aria-valuemax="6" aria-valuenow="3">
-              <div class="fader-notches" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              </div>
-              <div class="fader-thumb" id="fader-thumb">
-                <span class="fader-grip"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. Ratchet Dial + Free Spinner -->
-      <section class="toy-panel" id="panel-dial" data-toy="dial" aria-label="래칫 다이얼">
-        <div class="panel-header">
-          <div>
-            <h2>래칫 다이얼</h2>
-            <p class="panel-hint">둥글게 돌리거나 휙 튕겨서 관성 회전을 즐겨보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="dial-flick">휙 돌리기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="다이얼 재질 선택">
-          <button type="button" class="seg-btn is-selected" data-dial="watch" role="radio" aria-checked="true">시계 베젤</button>
-          <button type="button" class="seg-btn" data-dial="safe" role="radio" aria-checked="false">금고</button>
-          <button type="button" class="seg-btn" data-dial="wood" role="radio" aria-checked="false">원목</button>
-          <button type="button" class="seg-btn" data-dial="spinner" role="radio" aria-checked="false">스피너</button>
-        </div>
-
-        <div class="dial-stage">
-          <div class="dial-ring" id="dial-ring">
-            <div class="dial-ticks" id="dial-ticks" aria-hidden="true"></div>
-            <div class="dial-knob" id="dial-knob" role="slider" tabindex="0" aria-label="래칫 다이얼" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
-              <div class="dial-knurling" aria-hidden="true"></div>
-              <div class="dial-face">
-                <div class="dial-dimple" aria-hidden="true"></div>
-                <span class="dial-number" id="dial-number">00</span>
-              </div>
-            </div>
-          </div>
-          <p class="dial-sub" id="dial-sub">24단계 정밀 시계 베젤 래칫 · 누적 <strong id="dial-turns">0</strong>바퀴</p>
-        </div>
-      </section>
-
-      <!-- 5. Zen Sand Tray -->
-      <section class="toy-panel" id="panel-sand" data-toy="sand" aria-label="모래 쟁반">
-        <div class="panel-header">
-          <div>
-            <h2>모래 쟁반</h2>
-            <p class="panel-hint">천천히 모래를 긁어 물결을 만들고 돌을 놓아보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="sand-palette">모래 색</button>
-            <button type="button" class="pill-btn accent" id="sand-clear">평평하게</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="모래 도구 선택">
-          <button type="button" class="seg-btn is-selected" data-sand-tool="rake" role="radio" aria-checked="true">갈퀴</button>
-          <button type="button" class="seg-btn" data-sand-tool="finger" role="radio" aria-checked="false">손가락</button>
-          <button type="button" class="seg-btn" data-sand-tool="ripple" role="radio" aria-checked="false">파문 찍기</button>
-          <button type="button" class="seg-btn" data-sand-tool="stone" role="radio" aria-checked="false">돌 놓기</button>
-        </div>
-
-        <div class="sand-frame" id="sand-frame">
-          <canvas id="sand-canvas"></canvas>
-        </div>
-      </section>
-
-      <!-- 6. Zipper & Magnetic Slider -->
-      <section class="toy-panel" id="panel-zip" data-toy="zip" aria-label="지퍼와 자석 슬라이더">
-        <div class="panel-header">
-          <div>
-            <h2>지퍼 & 자석 슬라이더</h2>
-            <p class="panel-hint">지퍼를 오르내리거나 자석 패드를 밀어 딸깍 맞춰보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="zip-sweep">쫙 내리기</button>
-          </div>
-        </div>
-
-        <div class="zip-mag-layout">
-          <div class="zipper-card">
-            <span class="card-caption">금속 지퍼</span>
-            <div class="zipper-track" id="zipper-track">
-              <div class="zipper-fabric-left"></div>
-              <div class="zipper-fabric-right"></div>
-              <div class="zipper-teeth" id="zipper-teeth" aria-hidden="true"></div>
-              <div class="zipper-pull" id="zipper-pull" role="slider" tabindex="0" aria-label="지퍼 손잡이" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20">
-                <span class="zipper-slider-body"></span>
-                <span class="zipper-tab"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="magnet-card">
-            <span class="card-caption">자석 슬라이더</span>
-            <div class="magnet-bay" id="magnet-bay">
-              <div class="magnet-base-plate">
-                <div class="magnet-dots" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span><span></span><span></span>
-                </div>
-              </div>
-              <div class="magnet-top-plate" id="magnet-plate">
-                <div class="magnet-grooves" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span><span></span>
-                </div>
-                <span class="magnet-label">밀어보세요</span>
-              </div>
-            </div>
-            <p class="magnet-hint">상하좌우 9칸 자석 스냅</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. Water Ripple Pond -->
-      <section class="toy-panel" id="panel-pond" data-toy="pond" aria-label="물방울 연못">
-        <div class="panel-header">
-          <div>
-            <h2>물방울 연못</h2>
-            <p class="panel-hint">수면을 톡 치거나 문질러 잔잔한 물결을 퍼뜨려보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="pond-rain" aria-pressed="false">빗방울</button>
-          </div>
-        </div>
-
-        <div class="pond-frame" id="pond-frame">
-          <canvas id="pond-canvas"></canvas>
-        </div>
-      </section>
-
-      <!-- 8. Pocket Kalimba & Wind Chime -->
-      <section class="toy-panel" id="panel-kalimba" data-toy="kalimba" aria-label="포켓 칼림바">
-        <div class="panel-header">
-          <div>
-            <h2>포켓 칼림바</h2>
-            <p class="panel-hint">금속 건반을 튕기거나 쓸어 내려 화음을 만들어보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="kalimba-breeze">바람 불기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="칼림바 음색 및 음계 선택">
-          <button type="button" class="seg-btn is-selected" data-kalimba-mode="warm" role="radio" aria-checked="true">원목 장조</button>
-          <button type="button" class="seg-btn" data-kalimba-mode="oriental" role="radio" aria-checked="false">동양 5음계</button>
-          <button type="button" class="seg-btn" data-kalimba-mode="chime" role="radio" aria-checked="false">유리 풍경</button>
-        </div>
-
-        <div class="kalimba-body">
-          <div class="kalimba-bridge" aria-hidden="true"></div>
-          <div class="kalimba-soundhole" aria-hidden="true"></div>
-          <div class="kalimba-tines" id="kalimba-tines" role="group" aria-label="칼림바 건반"></div>
-        </div>
-      </section>
-
-      <!-- 9. Newton's Cradle & Bouncy Beads -->
-      <section class="toy-panel" id="panel-cradle" data-toy="cradle" aria-label="뉴턴 진자">
-        <div class="panel-header">
-          <div>
-            <h2>뉴턴 진자</h2>
-            <p class="panel-hint">쇠구슬을 옆으로 당겼다 놓거나 구슬을 튕겨보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="cradle-kick">1개 톡</button>
-            <button type="button" class="pill-btn" id="cradle-kick2">2개 톡</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="물리 모드 선택">
-          <button type="button" class="seg-btn is-selected" data-cradle-mode="cradle" role="radio" aria-checked="true">뉴턴의 요람</button>
-          <button type="button" class="seg-btn" data-cradle-mode="beads" role="radio" aria-checked="false">구슬 상자</button>
-        </div>
-
-        <div class="cradle-frame" id="cradle-frame">
-          <canvas id="cradle-canvas"></canvas>
-        </div>
-      </section>
-
-      <!-- 10. Paper Tear & Film Peel -->
-      <section class="toy-panel" id="panel-tear" data-toy="tear" aria-label="종이 찢기와 필름 떼기">
-        <div class="panel-header">
-          <div>
-            <h2>찢기 & 필름 떼기</h2>
-            <p class="panel-hint">손잡이를 아래로 천천히, 혹은 쭉 끌어 뜯어보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="tear-reset">새로 붙이기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="재질 선택">
-          <button type="button" class="seg-btn is-selected" data-tear-mode="paper" role="radio" aria-checked="true">크라프트지</button>
-          <button type="button" class="seg-btn" data-tear-mode="film" role="radio" aria-checked="false">보호필름 떼기</button>
-        </div>
-
-        <div class="tear-stage" id="tear-stage">
-          <div class="tear-underlay" id="tear-underlay">
-            <div class="tear-monolith" aria-hidden="true"></div>
-            <span class="tear-under-text" id="tear-under-text">깔끔하게 뜯어졌어요</span>
-          </div>
-          <div class="tear-sheet" id="tear-sheet">
-            <div class="tear-perf-line" aria-hidden="true"></div>
-            <div class="tear-stationery-meta" aria-hidden="true">
-              <span class="tear-kicker">ATELIER PAPER · NO. 01</span>
-              <span class="tear-serif">손끝 작업실</span>
-            </div>
-            <div class="tear-handle" id="tear-handle">
-              <span class="tear-grip-bar" aria-hidden="true"></span>
-              <span id="tear-handle-label">아래로 당겨 찢기</span>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- 11. Wooden Abacus -->
-      <section class="toy-panel" id="panel-abacus" data-toy="abacus" aria-label="원목 주판">
-        <div class="panel-header">
-          <div>
-            <h2>원목 주판</h2>
-            <p class="panel-hint">나무 알을 좌우로 툭 밀어 경쾌한 부딪힘 소리를 들어보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="abacus-reset">털기</button>
-          </div>
-        </div>
-
-        <div class="abacus-frame" id="abacus-frame">
-          <div class="abacus-rods" id="abacus-rods"></div>
-        </div>
-      </section>
-
-      <!-- 12. Soft Jelly Slime -->
-      <section class="toy-panel" id="panel-slime" data-toy="slime" aria-label="젤리 슬라임">
-        <div class="panel-header">
-          <div>
-            <h2>젤리 슬라임</h2>
-            <p class="panel-hint">꾸욱 누르고 늘리고 반죽하며 쫀득한 소리를 즐겨보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="slime-squish">꾹 누르기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="슬라임 질감 선택">
-          <button type="button" class="seg-btn is-selected" data-slime-mode="butter" role="radio" aria-checked="true">버터 슬라임</button>
-          <button type="button" class="seg-btn" data-slime-mode="crunch" role="radio" aria-checked="false">크런치 비즈</button>
-          <button type="button" class="seg-btn" data-slime-mode="clear" role="radio" aria-checked="false">클리어 젤리</button>
-        </div>
-
-        <div class="slime-frame" id="slime-frame">
-          <canvas id="slime-canvas"></canvas>
-        </div>
-      </section>
-      <!-- 13. Hanji Calligraphy Ink -->
-      <section class="toy-panel" id="panel-ink" data-toy="ink" aria-label="먹물 붓글씨">
-        <div class="panel-header">
-          <div>
-            <h2>먹물 붓글씨</h2>
-            <p class="panel-hint">천천히 그으면 짙게 번지고 빠르게 그으면 갈필이 생겨요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="ink-clear">새 화선지</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="먹물 종류 선택">
-          <button type="button" class="seg-btn is-selected" data-ink-mode="sumi" role="radio" aria-checked="true">진한 먹물</button>
-          <button type="button" class="seg-btn" data-ink-mode="gold" role="radio" aria-checked="false">금묵</button>
-          <button type="button" class="seg-btn" data-ink-mode="water" role="radio" aria-checked="false">물붓 (수사지)</button>
-        </div>
-
-        <div class="ink-frame" id="ink-frame">
-          <canvas id="ink-canvas"></canvas>
-          <span class="ink-seal" aria-hidden="true">손끝</span>
-        </div>
-      </section>
-
-      <!-- 14. Wooden Dice Tray -->
-      <section class="toy-panel" id="panel-dice" data-toy="dice" aria-label="주사위 트레이">
-        <div class="panel-header">
-          <div>
-            <h2>주사위 트레이</h2>
-            <p class="panel-hint">화면을 휙 쓸거나 버튼으로 주사위를 굴려보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="dice-count">2개</button>
-            <button type="button" class="pill-btn accent" id="dice-roll">굴리기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="주사위 재질 선택">
-          <button type="button" class="seg-btn is-selected" data-dice-mat="wood" role="radio" aria-checked="true">원목</button>
-          <button type="button" class="seg-btn" data-dice-mat="stone" role="radio" aria-checked="false">대리석</button>
-          <button type="button" class="seg-btn" data-dice-mat="glass" role="radio" aria-checked="false">유리</button>
-        </div>
-
-        <div class="dice-frame" id="dice-frame">
-          <canvas id="dice-canvas"></canvas>
-        </div>
-
-        <div class="panel-footer-bar">
-          <span>눈 합계 <strong id="dice-sum">-</strong></span>
-          <span id="dice-detail">트레이를 톡 치거나 쓸어보세요</span>
-        </div>
-      </section>
-      <!-- 15. Hand-Crank Music Box -->
-      <section class="toy-panel" id="panel-musicbox" data-toy="musicbox" aria-label="원목 오르골">
-        <div class="panel-header">
-          <div>
-            <h2>원목 오르골</h2>
-            <p class="panel-hint">황동 손잡이를 둥글게 돌리는 속도에 맞춰 멜로디가 흘러요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn accent" id="mb-auto" aria-pressed="false">자동 연주</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="오르골 곡 선택">
-          <button type="button" class="seg-btn is-selected" data-mb-song="twinkle" role="radio" aria-checked="true">작은 별</button>
-          <button type="button" class="seg-btn" data-mb-song="canon" role="radio" aria-checked="false">캐논</button>
-          <button type="button" class="seg-btn" data-mb-song="lullaby" role="radio" aria-checked="false">자장가</button>
-        </div>
-
-        <div class="musicbox-stage">
-          <div class="mb-cylinder-window">
-            <div class="mb-cylinder" id="mb-cylinder">
-              <div class="mb-pins" id="mb-pins" aria-hidden="true"></div>
-            </div>
-            <div class="mb-progress" aria-hidden="true"><span id="mb-progress-bar"></span></div>
-            <div class="mb-comb" id="mb-comb" aria-hidden="true"></div>
-          </div>
-
-          <div class="mb-crank-pad" id="mb-crank-pad" aria-label="오르골 손잡이 돌리기">
-            <div class="mb-crank-arm" id="mb-crank-arm">
-              <span class="mb-crank-pivot"></span>
-              <span class="mb-crank-knob"></span>
-            </div>
-            <span class="mb-crank-hint">둥글게 돌려보세요</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 16. Interactive Campfire -->
-      <section class="toy-panel" id="panel-fire" data-toy="fire" aria-label="장작 불멍">
-        <div class="panel-header">
-          <div>
-            <h2>장작 불멍</h2>
-            <p class="panel-hint">불꽃을 톡톡 건드려 불티를 날리고 장작을 던져보세요</p>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="pill-btn" id="fire-crackle-auto" aria-pressed="true">장작 소리</button>
-            <button type="button" class="pill-btn accent" id="fire-add-log">장작 넣기</button>
-          </div>
-        </div>
-
-        <div class="switch-selector" role="radiogroup" aria-label="불꽃 색 선택">
-          <button type="button" class="seg-btn is-selected" data-fire-mode="warm" role="radio" aria-checked="true">장작불</button>
-          <button type="button" class="seg-btn" data-fire-mode="magic" role="radio" aria-checked="false">에메랄드 불꽃</button>
-          <button type="button" class="seg-btn" data-fire-mode="star" role="radio" aria-checked="false">별빛 불티</button>
-        </div>
-
-        <div class="fire-frame" id="fire-frame">
-          <canvas id="fire-canvas"></canvas>
-        </div>
+      <section class="toy-view" id="toy-view" hidden aria-live="off">
+        <div class="gl-host" id="gl-host"></div>
+        <h2 class="toy-name" id="toy-name"></h2>
+        <div class="toy-actions" id="toy-actions"></div>
+        <div class="skins" id="toy-skins" role="radiogroup" aria-label="재질 고르기"></div>
+        <span class="finger" id="finger" aria-hidden="true" hidden></span>
       </section>
     </main>
 
-    <!-- Scrollable Thumb-Reachable Dock (Home + 16 Toys) -->
-    <nav class="toy-dock" id="toy-dock" aria-label="피젯 도구 선택">
-      <button type="button" class="dock-item is-active" data-target="home" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5L12 3l9 7.5" />
-          <path d="M5.5 9.5V20h13V9.5" />
-        </svg>
-        <span>홈</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="bubble">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" />
-          <circle cx="8" cy="16" r="3" /><circle cx="16" cy="16" r="3" />
-        </svg>
-        <span>뽁뽁이</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="keys">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-          <rect x="4" y="5" width="16" height="14" rx="3" />
-          <rect x="7" y="8" width="10" height="7" rx="1.5" />
-        </svg>
-        <span>키캡</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="switches">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <rect x="4" y="7" width="16" height="10" rx="5" />
-          <circle cx="15" cy="12" r="2.8" fill="currentColor" stroke="none" />
-        </svg>
-        <span>스위치</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="dial">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <circle cx="12" cy="12" r="8" />
-          <path d="M12 12l4-3.5" />
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-        </svg>
-        <span>다이얼</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="sand">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path d="M3 9c3-2 6 2 9 0s6 2 9 0" />
-          <path d="M3 14c3-2 6 2 9 0s6 2 9 0" />
-          <path d="M3 19c3-2 6 2 9 0s6 2 9 0" />
-        </svg>
-        <span>모래</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="zip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10 4h4M10 8h4M10 12h4" />
-          <rect x="9" y="13" width="6" height="7" rx="2" />
-        </svg>
-        <span>지퍼</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="pond">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <circle cx="12" cy="12" r="3" />
-          <circle cx="12" cy="12" r="6.5" opacity="0.7" />
-          <circle cx="12" cy="12" r="9.5" opacity="0.4" />
-        </svg>
-        <span>연못</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="kalimba">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <rect x="5" y="4" width="14" height="16" rx="4" />
-          <path d="M9 4v9M12 4v12M15 4v9" />
-        </svg>
-        <span>칼림바</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="cradle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path d="M4 5h16M8 5v9M12 5v9M16 5v9" />
-          <circle cx="8" cy="16.5" r="2" />
-          <circle cx="12" cy="16.5" r="2" />
-          <circle cx="16" cy="16.5" r="2" />
-        </svg>
-        <span>진자</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="tear">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4Z" />
-          <path d="M6 10h12" stroke-dasharray="2 2" />
-        </svg>
-        <span>찢기</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="abacus">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <rect x="4" y="5" width="16" height="14" rx="2" />
-          <path d="M4 10h16M4 14h16" />
-          <circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none" />
-          <circle cx="15" cy="14" r="1.6" fill="currentColor" stroke="none" />
-        </svg>
-        <span>주판</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="slime">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <path d="M12 4c4.5 0 7.5 3.4 7.5 7.5S17 19 12 19s-7.5-2.8-7.5-7.5S7.5 4 12 4Z" />
-          <path d="M9 10.5a1.5 1.5 0 0 1 2.2-1.3" />
-        </svg>
-        <span>슬라임</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="ink">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 4l2 2-9.5 9.5c-1 1-2.5 1.5-4.5 1.5 0-2 .5-3.5 1.5-4.5L18 4Z" />
-          <path d="M4 20h16" />
-        </svg>
-        <span>먹물</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="dice">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="3.5" />
-          <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
-          <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-          <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" />
-          <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
-        </svg>
-        <span>주사위</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="musicbox">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18V6l10-2v12" />
-          <circle cx="6.5" cy="18" r="2.5" />
-          <circle cx="16.5" cy="16" r="2.5" />
-        </svg>
-        <span>오르골</span>
-      </button>
-
-      <button type="button" class="dock-item" data-target="fire">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3c2 3.5 5 6 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.8 3-6.5.2 1.6 1 2.7 2 3.5-.3-2.5-.2-5 0-7Z" />
-        </svg>
-        <span>불멍</span>
-      </button>
-    </nav>
+    <nav class="toy-dock" id="toy-dock" aria-label="도구 고르기"></nav>
   </div>
 
-  <!-- ASMR Ambient Sound Mixer Bottom Sheet -->
   <div class="sheet-backdrop" id="mixer-backdrop" hidden>
-    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="mixer-title">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3 id="mixer-title">ASMR 사운드 믹서</h3>
-        <button type="button" class="pill-btn" id="mixer-close">닫기</button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mixer-title">
+      <div class="sheet-head"><h3 id="mixer-title">배경 소리</h3><button type="button" class="btn small" id="mixer-close">닫기</button></div>
+      <div class="row4">
+        <button type="button" class="btn small" data-preset="rainy">비 오는 날</button>
+        <button type="button" class="btn small" data-preset="camp">밤 모닥불</button>
+        <button type="button" class="btn small" data-preset="focus">집중할 때</button>
+        <button type="button" class="btn small" data-preset="mute">모두 끄기</button>
       </div>
-
-      <div class="preset-row">
-        <button type="button" class="pill-btn" data-preset="rainy">빗속 작업실</button>
-        <button type="button" class="pill-btn" data-preset="camp">밤 모닥불</button>
-        <button type="button" class="pill-btn" data-preset="focus">깊은 집중</button>
-        <button type="button" class="pill-btn" data-preset="mute">배경 끄기</button>
+      <div class="sliders">
+        <label><span>전체 크기</span><input type="range" id="vol-master" min="0" max="100" value="85" /></label>
+        <label><span>빗소리</span><input type="range" data-ambient="rain" min="0" max="100" value="0" /></label>
+        <label><span>낮은 소음</span><input type="range" data-ambient="brown" min="0" max="100" value="0" /></label>
+        <label><span>장작 소리</span><input type="range" data-ambient="fire" min="0" max="100" value="0" /></label>
+        <label><span>바람 소리</span><input type="range" data-ambient="wind" min="0" max="100" value="0" /></label>
       </div>
-
-      <div class="mixer-sliders">
-        <label class="mixer-row">
-          <span>전체 볼륨</span>
-          <input type="range" id="vol-master" min="0" max="100" value="85" />
-        </label>
-        <label class="mixer-row">
-          <span>창밖 빗소리</span>
-          <input type="range" data-ambient="rain" min="0" max="100" value="0" />
-        </label>
-        <label class="mixer-row">
-          <span>따뜻한 브라운 노이즈</span>
-          <input type="range" data-ambient="brown" min="0" max="100" value="0" />
-        </label>
-        <label class="mixer-row">
-          <span>장작 타닥타닥</span>
-          <input type="range" data-ambient="fire" min="0" max="100" value="0" />
-        </label>
-        <label class="mixer-row">
-          <span>잔잔한 바람결</span>
-          <input type="range" data-ambient="wind" min="0" max="100" value="0" />
-        </label>
+      <h4>소리 느낌</h4>
+      <div class="seg" role="radiogroup" aria-label="소리 느낌">
+        <button type="button" data-tone="warm" role="radio" aria-checked="false">포근하게</button>
+        <button type="button" data-tone="balanced" role="radio" aria-checked="true">보통</button>
+        <button type="button" data-tone="tingle" role="radio" aria-checked="false">또렷하게</button>
       </div>
-      <div class="mixer-section">
-        <span class="mixer-subhead">ASMR 음색 EQ</span>
-        <div class="switch-selector" role="radiogroup" aria-label="음색 EQ 선택">
-          <button type="button" class="seg-btn" data-tone="warm" role="radio" aria-checked="false">따뜻한 저음</button>
-          <button type="button" class="seg-btn is-selected" data-tone="balanced" role="radio" aria-checked="true">균형</button>
-          <button type="button" class="seg-btn" data-tone="tingle" role="radio" aria-checked="false">선명한 팅글</button>
-        </div>
+      <h4>울림</h4>
+      <div class="seg" role="radiogroup" aria-label="울림">
+        <button type="button" data-room="desk" role="radio" aria-checked="true">책상 위</button>
+        <button type="button" data-room="hall" role="radio" aria-checked="false">큰 방</button>
+        <button type="button" data-room="close" role="radio" aria-checked="false">귓가</button>
       </div>
-
-      <div class="mixer-section">
-        <span class="mixer-subhead">공간 울림</span>
-        <div class="switch-selector" role="radiogroup" aria-label="공간 울림 선택">
-          <button type="button" class="seg-btn is-selected" data-room="desk" role="radio" aria-checked="true">나무 책상</button>
-          <button type="button" class="seg-btn" data-room="hall" role="radio" aria-checked="false">깊은 울림</button>
-          <button type="button" class="seg-btn" data-room="close" role="radio" aria-checked="false">초근접 ASMR</button>
-        </div>
-      </div>
-
-      <div class="mixer-section">
-        <span class="mixer-subhead">취침 타이머 & 호흡 가이드</span>
-        <div class="preset-row">
-          <button type="button" class="pill-btn is-selected-pill" data-sleep="0">타이머 끄기</button>
-          <button type="button" class="pill-btn" data-sleep="10">10분</button>
-          <button type="button" class="pill-btn" data-sleep="20">20분</button>
-          <button type="button" class="pill-btn" id="btn-breath" aria-pressed="false">호흡 리듬</button>
-        </div>
+      <h4>잠들 때</h4>
+      <div class="row4">
+        <button type="button" class="btn small is-on" data-sleep="0">안 끄기</button>
+        <button type="button" class="btn small" data-sleep="10">10분 뒤 끄기</button>
+        <button type="button" class="btn small" data-sleep="20">20분 뒤 끄기</button>
+        <button type="button" class="btn small" id="btn-breath" aria-pressed="false">숨 고르기</button>
       </div>
     </div>
   </div>
 
-  <!-- All 14 Toys Quick Drawer Sheet -->
   <div class="sheet-backdrop" id="drawer-backdrop" hidden>
-    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="sheet-head">
-        <h3 id="drawer-title">16가지 피젯 서랍</h3>
-        <div class="panel-actions">
-          <button type="button" class="pill-btn accent" id="drawer-random">랜덤 추천</button>
-          <button type="button" class="pill-btn" id="drawer-close">닫기</button>
-        </div>
-      </div>
-
-      <div class="ritual-strip" aria-label="원터치 분위기 프리셋">
-        <button type="button" class="ritual-chip" data-ritual="rainy-pond">비 오는 연못</button>
-        <button type="button" class="ritual-chip" data-ritual="focus-keys">집중 타건</button>
-        <button type="button" class="ritual-chip" data-ritual="camp-fire">캠핑 불멍</button>
-        <button type="button" class="ritual-chip" data-ritual="sleep-box">잠들기 10분</button>
-      </div>
-
-      <div class="toy-grid-picker" id="toy-grid-picker"></div>
-      <p class="drawer-stats" id="drawer-stats">오늘 만진 도구 1 / 16종</p>
+    <div class="sheet sheet-drawer" role="dialog" aria-modal="true" aria-label="도구 서랍">
+      <div class="tray"><div class="tray-grid" id="toy-grid-picker"></div></div>
+      <div class="sheet-foot"><button type="button" class="btn accent" id="drawer-random">아무거나 꺼내기</button><button type="button" class="btn" id="drawer-close">닫기</button></div>
     </div>
   </div>
 
-  <script src="sound.js"></script>
-  <script src="art.js"></script>
-  <script src="app.js"></script>
-  <script src="toys-extra.js"></script>
+  <script src="sound.js?v=20"></script>
+  <script src="app.js?v=20"></script>
   <script src="ads.js" defer></script>
 </body>
 </html>
