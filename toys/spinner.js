@@ -67,7 +67,7 @@ export default (w) => {
       // 베어링에 얹힌 몸이 흔들린다
       const tilt = hold ? [(hold.y - hold.y0) * .0022, -(hold.x - hold.x0) * .0022] : [0, 0]; vx += ((clamp(tilt[0], -.4, .4) - tx) * 90 - vx * 7) * dt; vz += ((clamp(tilt[1], -.4, .4) - tz) * 90 - vz * 7) * dt; tx = clamp(tx + vx * dt, -.45, .45); tz = clamp(tz + vz * dt, -.45, .45); top.rotation.set(tx + Math.sin(ang) * s * .00016, 0, tz + Math.cos(ang) * s * .00016);
       spin.rotation.y = ang; const b = clamp((s - 9) / 26); disc.material.opacity = b * .8; disc.visible = b > .01; disc.rotation.y = ang * .13; spin.children.forEach((c) => { if (!leds.includes(c)) c.visible = true; }); trail.material.uniforms.a.value = ang % 6.28318; trail.material.uniforms.len.value = clamp(s * .05, 0, 2.2 * 3 / look.arms + .5); trail.material.uniforms.on.value = w.theme === 'night' ? 1.5 : 1; if (om < 0) trail.scale.z = 1;
-      const q = clamp(s / 60); whirr.set(q ** .8 * .1, 700 + s * 62, 0); tone.set(q * .05, 40 + s * 5.5); wind.set(q ** 2 * .22, 240 + s * 16);
+      const q = clamp(s / 60); whirr.set(q ** .8 * .3, 700 + s * 62, 0); tone.set(q * .11, 40 + s * 5.5); wind.set(q ** 2 * .42, 240 + s * 16);
       const tick = Math.floor(ang * look.arms * 3 / 6.28318); if (tick !== lastTick) { if (s < 26 && s > .3) w.foley.hit('tick', .08 + clamp(s / 26) * .22, { buzz: s < 12, pitch: .8 + clamp(s / 30) * .5 }); lastTick = tick; }
       if (look.star && s > 14 && Math.random() < s * dt * .6) { const a = Math.random() * 6.28; sparks.emit(Math.cos(a) * 2.9, .8, Math.sin(a) * 2.9, 1, 2, 1.4, '#ffd76a', .9); }
       const f = sparks.update(dt); return s > 0 || f || !!hold || Math.abs(tx) + Math.abs(tz) + Math.abs(vx) + Math.abs(vz) > .002;

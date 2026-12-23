@@ -97,7 +97,7 @@ body[data-theme="moss"] .cell strong { color: #33200A; text-shadow: 0 1px 0 rgba
 .site-links { display: flex; justify-content: center; gap: 20px; font-size: 14px; } .site-links a { padding: 12px 4px; color: var(--on); }
 
 /* 도구가 올라오는 작업대 */
-.toy-view { position: absolute; inset: 0; } .gl-host { position: absolute; inset: 0; transition: opacity .22s, transform .34s cubic-bezier(.2, 1.1, .4, 1); } .is-loading .gl-host { opacity: 0; transform: translateY(26px) scale(.97); transition: none; }
+.toy-view { position: absolute; inset: 0; } .is-flat .gl-host { display: none; } .gl-host { position: absolute; inset: 0; transition: opacity .22s, transform .34s cubic-bezier(.2, 1.1, .4, 1); } .is-loading .gl-host { opacity: 0; transform: translateY(26px) scale(.97); transition: none; }
 .gl { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; } .gl:active { cursor: grabbing; }
 .toy-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .toy-actions { position: absolute; top: 6px; right: 12px; display: flex; gap: 8px; z-index: 2; }

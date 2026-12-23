@@ -12,7 +12,7 @@ export class World {
   constructor(host, store) {
     this.host = host; this.store = store; this.foley = new Foley();
     const c = this.canvas = document.createElement('canvas'); c.className = 'gl'; c.setAttribute('aria-hidden', 'true'); host.append(c);
-    const r = this.renderer = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, powerPreference: 'default' });
+    const r = this.renderer = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, powerPreference: 'default' }); r.debug.checkShaderErrors = !!window.__dev;
     r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     this.maxDpr = Math.min(window.devicePixelRatio || 1, 2); this.dpr = this.maxDpr;
     this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(26, 1, .5, 200); this.ray = new T.Raycaster();
@@ -47,8 +47,13 @@ export class World {
   open(make, id) {
     this.close();
     this.group = new T.Group(); this.scene.add(this.group); this.floor.visible = true; this.id = id;
-    this.toy = make(this); this.toy.theme?.(this.theme); this.resize(); this.start(); this.appear = 0;
+    this.toy = make(this); this.toy.theme?.(this.theme); this.resize(); this.warm(); this.start(); this.appear = 0;
     return this.toy;
+  }
+  // 아직 안 보이는 물건까지 미리 준비해 처음 꺼낼 때 멈칫하지 않게 한다
+  warm() {
+    const hid = []; this.group.traverse((o) => { if (!o.visible) { hid.push(o); o.visible = true; } });
+    this.renderer.compile(this.scene, this.camera); for (const o of hid) o.visible = false; this.toy.warm?.(this.renderer);
   }
   close() {
     this.cancelAll(); this.foley.quiet(); this.stop();

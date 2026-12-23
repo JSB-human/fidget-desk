@@ -91,7 +91,7 @@ export default (w) => {
     setSkin(id) { mode = MODE[id]; mode_ = id; [W, D] = want; build(); if (w.toy) w.resize(); swap = .5; api.s2 = 1; },
     hint: [[-1.6, .4, -1.4], [-1.6, .4, .2], [1.6, .4, .2], [1.6, .4, 1.8]],
     down(p) { const b = near(p); p.b = b; if (b) { b.on = p; b.v0 = p.force; if (b.o) pop(b, p.force, p.pan); else { w.foley.buzz(.12); if (mode.kind !== 'dome') w.foley.hit('leaf', .16, { pan: p.pan, pitch: .7, buzz: false }); } } },
-    move(p) { const b = near(p); if (b === p.b) return; if (p.b) { const o = p.b; o.on = null; if (!o.o && o.p > .3 && mode.kind !== 'dome') pop(o, clamp(p.speed / 1500 + .2), p.pan); } p.b = b; if (b) { b.on = p; const v = clamp(.25 + p.speed / 1500); b.v0 = v; b.p = Math.max(b.p, .35); if (mode.kind === 'dome' ? !b.o : !b.o && p.speed > 160) pop(b, v, p.pan); } },
+    move(p) { const b = near(p); if (b === p.b) return; if (b?.o && mode.kind !== 'dome') w.foley.hit('leaf', .18 + clamp(p.speed / 1600) * .5, { pan: p.pan, pitch: 1.1 + Math.random() * .9, gain: 1.5 }); if (p.b) { const o = p.b; o.on = null; if (!o.o && o.p > .3 && mode.kind !== 'dome') pop(o, clamp(p.speed / 1500 + .2), p.pan); } p.b = b; if (b) { b.on = p; const v = clamp(.25 + p.speed / 1500); b.v0 = v; b.p = Math.max(b.p, .35); if (mode.kind === 'dome' ? !b.o : !b.o && p.speed > 160) pop(b, v, p.pan); } },
     up(p) { const b = p.b; if (!b) return; b.on = null; p.b = null; if (mode.kind === 'dome') { pop(b, p.force, p.pan); return; } if (!b.o && b.p > .16) pop(b, clamp(p.force * .8 + b.p * .3), p.pan); },
     shake() { fresh(); },
     update(dt) {

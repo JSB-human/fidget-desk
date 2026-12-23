@@ -172,9 +172,9 @@
   // 3D를 못 그리는 기기: 물건 사진이 눌리고 소리가 난다
   const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood' };
   let flat3d = null;
-  function flatOff() { flat3d?.remove(); flat3d = null; }
+  function flatOff() { flat3d?.remove(); flat3d = null; view.classList.remove('is-flat'); }
   async function useFlat(id) {
-    flatOff(); view.classList.remove('is-loading'); if (id === 'home') return; const { Foley } = await import(`./toys/foley.js`), f = new Foley(); toy = { skins: [] };
+    flatOff(); hideFinger(); view.classList.remove('is-loading'); if (id === 'home') return; view.classList.add('is-flat'); actionBox.replaceChildren(); skinBox.replaceChildren(); const { Foley } = await import(`./toys/foley.js`), f = new Foley(); toy = { skins: [] };
     const box = flat3d = document.createElement('button'); box.type = 'button'; box.className = 'flat'; box.setAttribute('aria-label', NAME[id]); box.innerHTML = pic(id, 512); view.prepend(box);
     const NOTES = [392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5]; let last = 0;
     const play = (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, k = FLAT[id], pan = x * 1.4 - .7; if (k === 'note') f.note(NOTES[Math.min(7, x * 8 | 0)], .7, { pan }); else if (k === 'drop') f.drop(y, .7, pan); else f.hit(k, .5 + Math.random() * .3, { pan, pitch: 1.25 - y * .5 }); box.style.setProperty('--rx', `${(.5 - y) * 16}deg`); box.style.setProperty('--ry', `${(x - .5) * 16}deg`); };
@@ -199,7 +199,7 @@
     'camp-fire': { theme: 'night', room: 'desk', tone: 'warm', toy: 'fire', mix: { brown: 15, fire: 70, wind: 20 } },
     'sleep-box': { theme: 'night', room: 'hall', tone: 'warm', toy: 'musicbox', mix: { rain: 35, brown: 40, wind: 15 }, sleep: 10, breath: true }
   };
-  all('[data-ritual]').forEach((b) => { b.onclick = async () => { const m = MOODS[b.dataset.ritual]; sound.ensureContext(); setTheme(m.theme); setRoom(m.room); setTone(m.tone); savePrefs(); setAmbient(m.mix); if (m.sleep) setSleep(m.sleep); if (m.breath) setBreath(true); await show(m.toy); toy?.mood?.(); }; });
+  all('[data-ritual]').forEach((b) => { b.onclick = async () => { const m = MOODS[b.dataset.ritual]; sound.ensureContext(); setTheme(m.theme); setRoom(m.room); setTone(m.tone); savePrefs(); setAmbient(m.mix); if (m.sleep) setSleep(m.sleep); if (m.breath) setBreath(true); await show(m.toy); toy?.mood?.(); syncActions(); world?.wake(); }; });
 
   // ---------- 흔들기, 자판 ----------
   let shaken = 0;
