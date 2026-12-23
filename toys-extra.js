@@ -479,7 +479,7 @@
   function getCradleGeom() {
     const w = cradleCanvas.width;
     const h = cradleCanvas.height;
-    const r = Math.min(w / 16.5, h / 14.5);
+    const r = Math.min(w / 18.5, h / 14.5);
     const len = Math.min(h * 0.44, w * 0.35);
     const topY = Math.max(h * 0.17, (h - len - r * 2) * 0.42);
     const startX = w / 2 - ((BALL_COUNT - 1) * r * 2.02) / 2;

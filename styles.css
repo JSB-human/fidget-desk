@@ -19,7 +19,7 @@
 
   --text-primary: #29201C;
   --text-secondary: #756358;
-  --text-muted: #A69285;
+  --text-muted: #7D6759;
 
   --accent: #E87456;
   --accent-deep: #C95538;
@@ -75,7 +75,7 @@ body[data-theme="night"] {
 
   --text-primary: #FAF3EC;
   --text-secondary: #BBA699;
-  --text-muted: #847065;
+  --text-muted: #AB978B;
 
   --accent: #F08A68;
   --accent-deep: #C76140;
@@ -123,7 +123,7 @@ body[data-theme="moss"] {
 
   --text-primary: #1F2B23;
   --text-secondary: #5B6E61;
-  --text-muted: #889B8E;
+  --text-muted: #5F7365;
 
   --accent: #5C9470;
   --accent-deep: #3E7050;
@@ -880,4 +880,41 @@ body[data-theme="night"] .ink-frame { background: #141926; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ==========================================================================
+   다듬기: 읽기 쉬운 글자, 누르기 쉬운 단추, 재료다운 색
+   ========================================================================== */
+button { touch-action: manipulation; }
+.panel-hint, .home-hero-copy p { font-size: 13.5px; text-wrap: balance; word-break: keep-all; }
+.home-hero-copy h2 { text-wrap: balance; }
+.pill-btn { height: 38px; font-size: 13px; }
+.pill-btn.accent, .pill-btn.is-selected-pill { background: var(--accent-deep); }
+body[data-theme="day"] .pill-btn.accent, body[data-theme="day"] .pill-btn.is-selected-pill { background: #B9482C; }
+.seg-btn { height: 36px; font-size: 13px; }
+.tap-counter, .home-toy-meta span, .home-ritual-card span, .home-section-head span, .asmr-whisper-tag,
+.sb-caption, .magnet-hint, .mb-crank-hint, .mixer-subhead, .drawer-stats { font-size: 12.5px; }
+.asmr-whisper-tag { color: var(--text-secondary); }
+.home-ritual-card span { color: rgba(255, 255, 255, 0.92); }
+.home-ritual-card.ritual-fire { background: #A64C33; }
+.home-ritual-card.ritual-rain { background: #45657B; }
+.home-ritual-card.ritual-focus { background: #476C55; }
+.home-ritual-card.ritual-sleep { background: #67548A; }
+.home-toy-meta strong { font-size: 14px; }
+.dock-item { font-size: 12px; }
+.keycap-sub { font-size: 12px; }
+.panel-footer-bar, .macropad-meta, .dial-sub { font-size: 13px; }
+
+/* 주판: 진짜 나무 알처럼 */
+.abacus-rod::before { background: var(--brass-dark); opacity: 0.45; }
+.abacus-bead { background: radial-gradient(circle at 35% 28%, #E9BE8E, #A86A3C 70%, #6B3D20); box-shadow: 0 3px 7px rgba(70, 36, 16, 0.32); }
+.abacus-bead.is-accent { background: radial-gradient(circle at 35% 28%, #D98A6A, #A3452A 70%, #672514); }
+
+/* 지퍼: 촘촘하게 맞물리는 놋쇠 이빨 */
+.zip-tooth { width: 15px; height: 7px; border-radius: 2px; background: linear-gradient(180deg, #F3D9A4, #B9894A 60%, #8C622E); }
+.zip-tooth.left { margin-left: -11px; }
+.zip-tooth.right { margin-left: -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .asmr-aura-orb span, .toy-panel.is-active { animation: none; }
 }

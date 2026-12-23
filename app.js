@@ -399,11 +399,11 @@
   // Populate Home Hub 16-Toy Grid & All-16 Quick Drawer
   const TOY_TAGLINES = {
     bubble: '기본 · 왕뽁 · 팝잇',
-    keys: '4축 타건 · 스페이스바',
-    switches: '토글 · 안전커버 · VU',
+    keys: '네 가지 타건 소리',
+    switches: '토글 · 안전커버',
     dial: '베젤 · 금고 · 스피너',
-    sand: '갈퀴 · 돌 이동 · 파문',
-    zip: '금속 지퍼 · 9칸 자석',
+    sand: '갈퀴 · 돌 · 파문',
+    zip: '금속 지퍼 · 자석',
     pond: '비단잉어 · 빗방울',
     kalimba: '원목 · 동양 5음계',
     cradle: '크롬 진자 · 구슬 상자',
@@ -1461,7 +1461,7 @@
   const zipperTrack = document.getElementById('zipper-track');
   const zipperTeeth = document.getElementById('zipper-teeth');
   const zipperPull = document.getElementById('zipper-pull');
-  const ZIP_TEETH_COUNT = 22;
+  const ZIP_TEETH_COUNT = 44;
   const toothEls = [];
 
   for (let i = 0; i < ZIP_TEETH_COUNT; i++) {
