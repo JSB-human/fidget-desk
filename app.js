@@ -376,7 +376,7 @@
       btn.classList.toggle('is-active', isMatch);
       if (isMatch) {
         btn.setAttribute('aria-current', 'page');
-        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: btn.parentElement.scrollHeight > btn.parentElement.clientHeight + 4 ? 'center' : 'nearest' });
       } else {
         btn.removeAttribute('aria-current');
       }

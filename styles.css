@@ -1038,3 +1038,71 @@ body[data-theme="night"] .abacus-frame > * { --bg-recessed: #2C1B10; }
 .home-hero-actions .accent { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-deep) 55%, #000); }
 .home-ritual-card::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(8, 20, 24, .72)); }
 .home-ritual-card strong, .home-ritual-card span { z-index: 1; }
+
+/* 첫 화면 맨 아래: 읽을거리와 광고 (단추와 떨어뜨려 둔다) */
+.home-note { flex-shrink: 0; margin-top: 20px; padding: 22px 18px; border-radius: 14px; background: var(--bg-surface); color: var(--text-secondary); user-select: text; -webkit-user-select: text; }
+.home-note h2 { margin: 0 0 14px; font-size: 20px; font-weight: 800; line-height: 1.35; color: var(--text-primary); }
+.home-note h3 { margin: 16px 0 3px; font-size: 16px; font-weight: 700; }
+.home-note p { margin: 0; font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.home-note p a { display: inline-block; margin-top: 10px; padding: 10px 0; color: inherit; font-weight: 700; text-underline-offset: 4px; }
+.home-note .ad { margin: 28px 0 0; text-align: center; min-width: 0; overflow: hidden; }
+.home-note .ad small { display: block; margin-bottom: 6px; font-size: 12px; }
+.home-note .ad ins { min-height: 100px; }
+.home-note .ad[hidden], .home-note .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+.home-note h3 { color: var(--text-primary); }
+.site-links { display: flex; justify-content: center; gap: 20px; flex-shrink: 0; font-size: 14px; }
+.site-links a { padding: 12px 4px; color: var(--on-desk); }
+#panel-home .home-note, #panel-home .site-links { grid-column: 1 / -1; }
+
+/* 휴대폰 점검: 좁고 낮은 폰, 눕힌 폰, 작은 글씨 */
+.keycap.is-accent .keycap-top, .keycap.is-accent .keycap-sub { color: #3A0E04; }
+.keycap-sub, .magnet-label, .magnet-hint, .guard-cover, .tear-kicker, .sb-caption, .mb-crank-hint { font-size: 12px; }
+.guard-cover { word-break: keep-all; text-align: center; }
+.ritual-chip { font-size: 12.5px; min-height: 40px; }
+.tear-under-text { color: #CFF5EA; }
+.bubble { max-width: min(56px, calc((100dvh - 360px) / 6)); }
+.bubble-tray.mode-giant .bubble { max-width: min(86px, calc((100dvh - 360px) / 4)); }
+.bubble-tray.mode-popit .bubble { max-width: min(64px, calc((100dvh - 360px) / 5)); }
+@media (max-width: 440px) { .drawer-rituals, :has(> .ritual-chip) { grid-template-columns: 1fr 1fr !important; } }
+@media (max-width: 350px) {
+  .brand-mark { display: none; }
+  .topbar-controls { gap: 4px; }
+  .bubble-tray { padding: 10px; gap: 5px; }
+  .abacus-frame { padding: 10px; } .abacus-rods { padding: 8px 4px; }
+}
+@media (max-height: 760px) {
+  .macropad-bezel { flex: 1; min-height: 0; padding: 12px; gap: 8px; }
+  .macropad-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+  .keycap { aspect-ratio: auto; min-height: 0; padding-bottom: 8px; }
+  .keycap-space { height: 48px; flex-shrink: 0; }
+}
+@media (max-height: 620px) {
+  .toy-panel { gap: 8px; }
+  .switchboard-plate { padding: 10px 14px; gap: 5px; }
+  .metal-toggle { height: 54px; } .toggle-unit, .rocker-wrap, .latch-wrap, .guard-wrap { gap: 3px; }
+  .sb-mid-row { padding: 5px 0; } .rocker-switch, .guard-housing { height: 62px; } .latch-btn { width: 60px; height: 60px; border-radius: 18px; }
+  .rocker-cap { padding: 4px 0; } .fader-track { height: 40px; } .fader-thumb { top: 3px; height: 34px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-shell { max-width: 900px; display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .wave-strip { display: none; }
+  .topbar { grid-column: 2; grid-row: 1; padding: 6px 16px 2px; }
+  .desk-stage { grid-column: 2; grid-row: 2; }
+  .toy-dock { grid-column: 1; grid-row: 1 / -1; flex-direction: column; align-items: center; overflow: hidden auto; padding: 8px 6px; scroll-snap-type: y proximity; overscroll-behavior: contain; }
+  .dock-item { flex: 0 0 56px; width: 62px; height: 56px; }
+  .toy-panel.is-active:not(.toy-panel-home) { display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 10px 16px; }
+  .toy-panel:not(.toy-panel-home) > * { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
+  .toy-panel:not(.toy-panel-home) > .panel-header { grid-column: 1; grid-row: 1; flex-direction: column; }
+  .toy-panel:not(.toy-panel-home) > .switch-selector { grid-column: 1; grid-row: 2; grid-auto-flow: row; grid-template-columns: 1fr 1fr; border-radius: 19px; }
+  .toy-panel:not(.toy-panel-home) > .panel-footer-bar { grid-column: 1; grid-row: 3; align-self: end; }
+  .bubble { max-width: min(56px, calc((100dvh - 130px) / 6)); } .bubble-tray { gap: 4px; padding: 8px; }
+  .bubble-tray.mode-giant .bubble { max-width: calc((100dvh - 120px) / 4); } .bubble-tray.mode-popit .bubble { max-width: calc((100dvh - 120px) / 5); }
+  .macropad-meta { display: none; }
+  .dial-ring { width: min(260px, calc(100dvh - 110px)); } .dial-tick { transform-origin: 50% calc(min(260px, 100dvh - 110px) / 2 - 8px); }
+  .dial-stage { gap: 8px; }
+  .zipper-track { min-height: 0; } .zipper-card, .magnet-card { padding: 10px; gap: 4px; }
+  .musicbox-stage { flex-direction: row; align-items: center; gap: 14px; } .mb-cylinder-window { flex: 1; min-width: 0; } .mb-crank-pad { width: min(236px, calc(100dvh - 90px), 45%); margin: 0; }
+  .vu-strip { display: none; }
+  .bottom-sheet { max-height: 96dvh; }
+}
+@media (min-width: 900px) and (min-height: 600px) { #panel-home.is-active { grid-template-rows: repeat(5, auto); } }
