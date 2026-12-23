@@ -1,9 +1,10 @@
-const CACHE_NAME = 'fidget-desk-v17';
+const CACHE_NAME = 'fidget-desk-v18';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './sound.js',
+  './art.js',
   './app.js',
   './toys-extra.js',
   './manifest.json',

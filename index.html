@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FBF7F2" />
+  <meta name="theme-color" content="#2F6F6B" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -93,26 +93,24 @@
       <!-- 0. Home Hub (Main Screen) -->
       <section class="toy-panel toy-panel-home is-active" id="panel-home" data-toy="home" aria-label="손끝 작업실 메인 화면">
         <div class="home-hero">
-          <div class="home-hero-top">
-            <div class="home-hero-copy">
-              <span class="asmr-whisper-tag">이어폰 권장 · 스테레오 ASMR</span>
-              <h2>눈을 감고, 손끝의<br />소리에 귀 기울여요</h2>
-              <p>16가지 부드러운 촉감과 4채널 공간 사운드</p>
-            </div>
-            <div class="asmr-aura-orb" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
-          </div>
-          <div class="home-hero-actions">
-            <button type="button" class="pill-btn accent home-cta" id="home-random">랜덤 ASMR 시작</button>
-            <button type="button" class="pill-btn home-cta" id="home-open-mixer">배경음 믹서</button>
-          </div>
+          <h2>서랍을 열고<br />아무거나 만져 보세요</h2>
+          <p>이어폰을 끼면 소리가 더 가깝게 들립니다.</p>
+        </div>
+
+        <div class="tray">
+          <div class="home-toy-grid" id="home-toy-grid"></div>
+          <p class="tray-label"><span id="home-visited-badge">0 / 16 만져 봤어요</span></p>
+        </div>
+
+        <div class="home-hero-actions">
+          <button type="button" class="pill-btn accent home-cta" id="home-random">아무거나 꺼내기</button>
+          <button type="button" class="pill-btn home-cta" id="home-open-mixer">배경음 고르기</button>
         </div>
 
         <div class="home-section">
           <div class="home-section-head">
-            <h3>분위기 프리셋</h3>
-            <span>조명 · 공간음 · 도구</span>
+            <h3>분위기 통째로 켜기</h3>
+            <span>조명, 소리, 도구까지 한 번에</span>
           </div>
           <div class="home-rituals">
             <button type="button" class="home-ritual-card ritual-rain" data-ritual="rainy-pond">
@@ -134,13 +132,6 @@
           </div>
         </div>
 
-        <div class="home-section">
-          <div class="home-section-head">
-            <h3>16가지 피젯 도구</h3>
-            <span id="home-visited-badge">0 / 16 체험</span>
-          </div>
-          <div class="home-toy-grid" id="home-toy-grid"></div>
-        </div>
       </section>
 
       <!-- 1. Bubble Wrap & Pop-It -->
@@ -885,6 +876,7 @@
   </div>
 
   <script src="sound.js"></script>
+  <script src="art.js"></script>
   <script src="app.js"></script>
   <script src="toys-extra.js"></script>
 </body>

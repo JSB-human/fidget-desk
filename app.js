@@ -147,8 +147,8 @@
   }
 
   // Restore saved preferences on boot
-  const THEME_COLORS = { day: '#FBF7F2', night: '#16110F', moss: '#F1F4EE' };
-  const THEME_NAMES = { day: '버터 피치 (골든아워)', night: '캔들라이트 에스프레소', moss: '말차 오트 크림' };
+  const THEME_COLORS = { day: '#2F6F6B', night: '#14272F', moss: '#A9C48F' };
+  const THEME_NAMES = { day: '낮 작업대', night: '밤 작업대', moss: '숲 작업대' };
   if (prefs.theme && THEME_COLORS[prefs.theme]) {
     document.body.setAttribute('data-theme', prefs.theme);
     btnTheme.setAttribute('aria-pressed', String(prefs.theme !== 'day'));
@@ -424,7 +424,7 @@
 
   function updateDrawerStats() {
     if (drawerStats) drawerStats.textContent = `오늘 만진 도구 ${visitedToys.size} / ${toyDockButtons.length}종`;
-    if (homeVisitedBadge) homeVisitedBadge.textContent = `${visitedToys.size} / ${toyDockButtons.length} 체험`;
+    if (homeVisitedBadge) homeVisitedBadge.textContent = `${visitedToys.size} / ${toyDockButtons.length} 만져 봤어요`;
   }
   updateDrawerStats();
 
@@ -439,7 +439,7 @@
       card.className = 'home-toy-card';
       card.dataset.target = target;
       card.innerHTML = `
-        <span class="home-toy-icon" aria-hidden="true">${svg ? svg.outerHTML : ''}</span>
+        <span class="home-toy-icon" aria-hidden="true">${window.fidgetArt(target) || (svg ? svg.outerHTML : '')}</span>
         <span class="home-toy-meta">
           <strong>${label}</strong>
           <span>${TOY_TAGLINES[target] || ''}</span>

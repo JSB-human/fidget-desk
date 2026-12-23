@@ -918,3 +918,123 @@ body[data-theme="day"] .pill-btn.accent, body[data-theme="day"] .pill-btn.is-sel
 @media (prefers-reduced-motion: reduce) {
   .asmr-aura-orb span, .toy-panel.is-active { animation: none; }
 }
+
+/* ==========================================================================
+   겉모습 2판: 작업 매트 위에 놓인 나무 칸막이 서랍
+   ========================================================================== */
+:root {
+  --bg-desk: #2F6F6B; --mat-line: rgba(255, 255, 255, .09);
+  --bg-mat: #285F5C; --bg-surface: #FBFAF4; --bg-recessed: rgba(8, 40, 40, .32); --bg-hardware: #C7D3CD;
+  --glass-border: rgba(255, 255, 255, .35); --border-strong: rgba(20, 50, 48, .22);
+  --text-primary: #1C2826; --text-secondary: #45544F; --text-muted: #55645F;
+  --on-desk: #FFFFFF; --on-desk-2: #D8EBE6;
+  --accent: #D8432B; --accent-deep: #C23A22; --accent-soft: rgba(216, 67, 43, .13);
+  --shadow-dream: 0 10px 22px rgba(6, 34, 34, .28);
+  --tray-a: #D9A066; --tray-b: #B87840; --well: #8A5229; --well-in: rgba(60, 26, 6, .55);
+}
+body[data-theme="night"] {
+  --bg-desk: #14272F; --mat-line: rgba(255, 255, 255, .05); --bg-mat: #102027; --bg-surface: #22363F; --bg-recessed: rgba(0, 0, 0, .34); --bg-hardware: #38505A;
+  --glass-border: rgba(255, 255, 255, .12); --text-primary: #F2F5F3; --text-secondary: #BBC9CB; --text-muted: #A3B3B6;
+  --on-desk: #F2F5F3; --on-desk-2: #B4C6CA; --accent: #FF8A66; --accent-deep: #C9492C; --accent-soft: rgba(255, 138, 102, .2);
+  --shadow-dream: 0 12px 26px rgba(0, 0, 0, .45);
+  --tray-a: #7A5030; --tray-b: #56351E; --well: #3A2213; --well-in: rgba(0, 0, 0, .6);
+}
+body[data-theme="moss"] {
+  --bg-desk: #A9C48F; --mat-line: rgba(255, 255, 255, .22); --bg-mat: #9AB67F; --bg-surface: #FBFCF4; --bg-recessed: rgba(48, 78, 34, .2);
+  --on-desk: #1B2A14; --on-desk-2: #33472A; --accent: #3E7A3A; --accent-deep: #35692F;
+  --tray-a: #EBD2A4; --tray-b: #D2AF77; --well: #B08A55; --well-in: rgba(84, 54, 14, .45);
+}
+html, body { background-image: none; }
+body { background-color: var(--bg-desk); background-image: linear-gradient(var(--mat-line) 1px, transparent 1px), linear-gradient(90deg, var(--mat-line) 1px, transparent 1px); background-size: 32px 32px; background-position: center top; }
+body::before { display: none; }
+
+.brand h1, .home-hero h2, .home-section-head h3, .panel-header h2 { color: var(--on-desk); }
+.tap-counter, .brand-count, .home-hero p, .home-section-head span, .panel-hint, .panel-footer-bar, .panel-footer-bar strong, .macropad-meta, .dial-sub, .mb-crank-hint { color: var(--on-desk-2); }
+.brand-mark, .icon-btn, .pill-btn:not(.accent):not(.is-selected-pill) { background: var(--bg-surface); border: 0; color: var(--text-primary); }
+.icon-btn { box-shadow: 0 2px 0 rgba(4, 28, 28, .3); }
+
+.home-hero { background: none; border: 0; box-shadow: none; backdrop-filter: none; border-radius: 0; padding: 4px 4px 0; gap: 4px; overflow: visible; }
+.home-hero h2 { margin: 0; font-size: 29px; font-weight: 800; line-height: 1.22; letter-spacing: -.035em; }
+.home-hero p { margin: 0; font-size: 14.5px; }
+.toy-panel-home { gap: 16px; }
+
+.tray { flex-shrink: 0; padding: 12px 12px 0; border-radius: 16px; background:
+    repeating-linear-gradient(91deg, rgba(90, 44, 10, .09) 0 2px, transparent 2px 7px, rgba(255, 236, 200, .07) 7px 9px, transparent 9px 15px),
+    linear-gradient(160deg, var(--tray-a), var(--tray-b));
+  box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), inset 0 -4px 0 rgba(70, 30, 4, .3), 0 18px 34px rgba(4, 28, 28, .42), 0 3px 6px rgba(4, 28, 28, .3); }
+.home-toy-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0; }
+.home-toy-card { position: relative; flex-direction: column; gap: 0; padding: 7px 2px 8px; border: 0; border-radius: 9px; backdrop-filter: none; background: var(--well);
+  box-shadow: inset 0 7px 10px var(--well-in), inset 3px 0 5px rgba(50, 20, 0, .22), 0 1.5px 0 rgba(255, 240, 210, .38); }
+.home-toy-icon, .home-toy-card.is-visited .home-toy-icon { width: 100%; height: auto; border-radius: 0; background: none; display: block; transition: transform 200ms cubic-bezier(.2, 1.4, .4, 1); }
+.home-toy-icon svg { display: block; width: min(86%, 92px); height: auto; margin: 0 auto; filter: drop-shadow(1px 5px 3px rgba(35, 12, 0, .5)); }
+.home-toy-card:hover .home-toy-icon, .home-toy-card:focus-visible .home-toy-icon { transform: translateY(-5px) rotate(-3deg) scale(1.05); }
+.home-toy-card:active { transform: none; } .home-toy-card:active .home-toy-icon { transform: scale(.93); }
+.home-toy-meta { align-items: center; max-width: 100%; }
+.home-toy-meta strong { font-size: 13.5px; font-weight: 700; color: #FFF6E4; text-shadow: 0 1px 2px rgba(50, 20, 0, .6); overflow: visible; }
+.home-toy-meta span { display: none; }
+body[data-theme="moss"] .home-toy-meta strong { color: #3B260C; text-shadow: none; }
+.home-toy-card.is-visited::after { content: ""; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: #FFD34D; box-shadow: 0 1px 2px rgba(40, 14, 0, .6); }
+.tray-label { margin: 0; display: grid; place-items: center; height: 42px; }
+.tray-label span { padding: 4px 14px; border-radius: 3px; background: linear-gradient(#FFF9E6, #EFE3C2); color: #4A2E12; font-size: 13px; font-weight: 700; box-shadow: 0 1px 2px rgba(50, 20, 0, .5); font-variant-numeric: tabular-nums; }
+
+.home-hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; }
+.home-cta, .home-cta.pill-btn { height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; justify-content: center; }
+.home-hero-actions .accent { box-shadow: 0 4px 0 rgba(90, 20, 6, .75); } .home-hero-actions .pill-btn:not(.accent) { box-shadow: 0 4px 0 rgba(4, 28, 28, .35); }
+.home-hero-actions .pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(4, 28, 28, .4); }
+
+.home-section-head h3 { font-size: 17px; font-weight: 800; } .home-section-head span { font-size: 13.5px; }
+.home-rituals { gap: 10px; }
+.home-ritual-card { position: relative; overflow: hidden; min-height: 104px; border-radius: 14px; border: 0; padding: 12px; gap: 0; background: #17485C !important; }
+.home-ritual-card .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-ritual-card strong, .home-ritual-card span { position: relative; text-shadow: 0 1px 5px rgba(0, 0, 0, .75); }
+.home-ritual-card strong { font-size: 17px; font-weight: 800; color: #fff; } .home-ritual-card span { font-size: 13px; color: #fff; }
+.home-ritual-card::before { content: ""; position: absolute; inset: 0; z-index: 0; }
+
+.toy-dock { padding-top: 8px; -webkit-mask-image: none; mask-image: none; background: var(--bg-mat); gap: 4px; }
+.dock-item { flex-basis: 62px; height: 58px; border-radius: 12px; font-size: 12.5px; color: var(--on-desk-2); }
+.dock-item svg { width: 30px; height: 30px; } .dock-item[data-target="home"] svg { width: 26px; height: 26px; margin: 2px; }
+.dock-item.is-active { background: var(--bg-surface); color: var(--text-primary); border: 0; backdrop-filter: none; box-shadow: none; }
+.grid-toy-btn svg { width: 46px; height: 46px; } .grid-toy-btn { font-size: 13px; background: var(--bg-surface); }
+.bottom-sheet { background: var(--bg-surface); color: var(--text-primary); } .bottom-sheet .grid-toy-btn, .bottom-sheet .pill-btn:not(.accent):not(.is-selected-pill) { background: var(--bg-recessed); }
+.bottom-sheet { --bg-recessed: rgba(110, 130, 125, .2); }
+
+.switch-selector .seg-btn, .seg-btn { color: var(--on-desk); } .seg-btn.is-selected { color: var(--text-primary); } .bottom-sheet .seg-btn { color: var(--text-primary); }
+
+@media (min-width: 900px) and (min-height: 600px) {
+  body:has(#panel-home.is-active) .app-shell { max-width: 1120px; }
+  #panel-home.is-active { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 40px; align-content: start; padding: 12px 24px; }
+  #panel-home .home-hero { grid-area: 1 / 1; } #panel-home .home-hero h2 { font-size: 38px; }
+  #panel-home .home-hero-actions { grid-area: 2 / 1; } #panel-home .home-section { grid-area: 3 / 1; }
+  #panel-home .tray { grid-area: 1 / 2 / 4 / 3; align-self: start; padding: 16px 16px 0; }
+  #panel-home .home-toy-grid { gap: 10px; } #panel-home .home-toy-icon svg { width: min(74%, 11.5vh); }
+  #panel-home .home-toy-meta strong { font-size: 15px; }
+  body:has(#panel-home.is-active) .toy-dock { justify-content: center; }
+}
+
+/* 도구 안쪽도 서랍 그림과 같은 재료로 */
+:root { --wood: repeating-linear-gradient(91deg, rgba(90, 44, 10, .1) 0 2px, transparent 2px 7px, rgba(255, 236, 200, .08) 7px 9px, transparent 9px 15px), linear-gradient(160deg, var(--tray-a), var(--tray-b));
+  --bubble-mid: #CDEAF6; --bubble-edge: #7DB8D4; --wood-top: #D9A066; --wood-bot: #A8683A; }
+body[data-theme="night"] { --wood-top: #8A5C38; --wood-bot: #56351E; --bubble-top: #BFD9E4; --bubble-mid: #5E8FA6; --bubble-edge: #2F5A70; }
+.bubble-tray:not(.mode-popit) { background: linear-gradient(160deg, #DDF1F8, #A9D3E6); }
+body[data-theme="night"] .bubble-tray:not(.mode-popit) { background: linear-gradient(160deg, #3D6578, #24495B); }
+.macropad-bezel { background: linear-gradient(170deg, #3A454A, #20282C); border: 0; }
+.switchboard-plate { background: linear-gradient(150deg, #F4F7F8, #C4CED2 60%, #AEBAC0); color: #1C2826; --text-primary: #1C2826; --text-secondary: #33423F; --text-muted: #44534F; --bg-surface: #FBFAF4; border-radius: 18px; }
+.abacus-frame { background: var(--wood); border: 0; border-radius: 18px; padding: 16px; box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), var(--shadow-dream); }
+.abacus-frame > * { --bg-recessed: #F1DFC0; }
+body[data-theme="night"] .abacus-frame > * { --bg-recessed: #2C1B10; }
+.kalimba-body { background: var(--wood); border: 0; box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), var(--shadow-dream); }
+.kalimba-bridge { background: linear-gradient(180deg, #FFE7A6, #DDA743 50%, #9A6A1E); }
+.kalimba-tine { background: linear-gradient(90deg, #A9B6BD, #F7FAFB 35%, #C5D0D5 70%, #8B989F); font-size: 13px; color: #1C2826; }
+.mb-cylinder-window, .mb-crank-pad { background: var(--wood); border: 0; box-shadow: inset 0 2px 0 rgba(255, 240, 210, .45), var(--shadow-dream); }
+.mb-crank-arm::before { background: linear-gradient(180deg, #FFE7A6, #DDA743 50%, #9A6A1E); }
+.mb-crank-hint { color: #3B2008; font-weight: 700; } body[data-theme="night"] .mb-crank-hint { color: #FFE9C8; }
+.dial-ring { background: radial-gradient(circle at 35% 25%, #3A464B, #171E21); border: 0; box-shadow: 0 16px 30px rgba(4, 24, 24, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.dial-tick { background: #93A3AB; } .dial-tick.major { background: #FFCF5A; }
+.dial-knob { background: linear-gradient(140deg, #FFE7A6, #DDA743 50%, #9A6A1E); border: 0; }
+.dial-face { background: linear-gradient(140deg, #F6CF7C, #D9A03C); border: 0; color: #3A2404; box-shadow: inset 0 1px 3px rgba(90, 56, 6, .5); }
+.bottom-sheet .switch-selector { background: var(--bg-recessed); }
+.bottom-sheet .seg-btn.is-selected { background: var(--text-primary); color: var(--bg-surface); }
+.bottom-sheet .switch-selector { box-shadow: none; }
+.home-hero-actions .accent { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-deep) 55%, #000); }
+.home-ritual-card::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, rgba(8, 20, 24, .72)); }
+.home-ritual-card strong, .home-ritual-card span { z-index: 1; }
