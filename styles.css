@@ -195,7 +195,7 @@ input[type="range"]:focus-visible {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: 100dvh; min-height: 100dvh; max-height: 100dvh;
   max-width: 520px;
   margin: 0 auto;
   padding-top: env(safe-area-inset-top, 0px);
@@ -1047,7 +1047,7 @@ body[data-theme="night"] .abacus-frame > * { --bg-recessed: #2C1B10; }
 .home-note p a { display: inline-block; margin-top: 10px; padding: 10px 0; color: inherit; font-weight: 700; text-underline-offset: 4px; }
 .home-note .ad { margin: 28px 0 0; text-align: center; min-width: 0; overflow: hidden; }
 .home-note .ad small { display: block; margin-bottom: 6px; font-size: 12px; }
-.home-note .ad ins { min-height: 100px; }
+.home-note .ad ins { min-height: 90px; }
 .home-note .ad[hidden], .home-note .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 .home-note h3 { color: var(--text-primary); }
 .site-links { display: flex; justify-content: center; gap: 20px; flex-shrink: 0; font-size: 14px; }

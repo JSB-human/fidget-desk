@@ -14,13 +14,15 @@
     label.textContent = '광고';
     const ins = document.createElement('ins');
     ins.className = 'adsbygoogle';
-    ins.style.display = 'block';
+    ins.style.display = 'inline-block';
     ins.dataset.adClient = CLIENT;
     ins.dataset.adSlot = SLOT;
-    ins.dataset.adFormat = 'auto';
-    ins.dataset.fullWidthResponsive = String(!el.closest('.home-note'));
     el.replaceChildren(label, ins);
     el.hidden = false;
+    // 크기를 정해 둔다. 자동 크기로 두면 폰에서 애드센스가 바깥 상자의 높이를 풀어 게임 화면이 깨진다.
+    const w = el.clientWidth;
+    ins.style.width = (w >= 728 ? 728 : Math.min(w, 336)) + 'px';
+    ins.style.height = (w >= 728 ? 90 : w >= 336 ? 280 : 250) + 'px';
     (window.adsbygoogle = window.adsbygoogle || []).push({});
   }
   const s = document.createElement('script');
