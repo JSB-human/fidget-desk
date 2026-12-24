@@ -70,6 +70,7 @@ export default (w) => {
   const near = (p) => { let best = null, bd = 54; const v = new T.Vector3(); for (const o of [...list, knob, fader]) { if (o.under && !o.under.s) continue; if (o === knob) v.set(.92, TOP + .3, 1.95); else if (o === fader) v.set(fader.x, TOP + .1, fader.z); else if (o.kind === 'cover' && o.s) v.set(o.x, TOP + 1, -1.05); else v.set(o.x, o.y, o.z); const [x, y] = w.px(v), k = o === fader ? .5 : 1, d = Math.hypot(x - p.x, (y - p.y) * k); if (d < bd) { bd = d; best = o; } } return best; };
 
   return {
+    keen: () => (rhythm ? 600 : 5),
     frame: { w: W + .1, h: 1.1, d: D + .1, tilt: .3, fov: 22 },
     skins: [{ id: 'alu', name: '은빛 판', sw: 'linear-gradient(120deg,#f2f5f6,#9ca8ae 45%,#e9eef0)' }, { id: 'olive', name: '올리브 판', sw: 'linear-gradient(150deg,#7c8b60,#4c5838)' }, { id: 'radio', name: '나무 라디오', sw: 'linear-gradient(150deg,#d58955,#7e3b20 60%,#e4b85c 62%)' }, { id: 'cockpit', name: '조종석', sw: 'linear-gradient(150deg,#3b454c,#14181b 60%,#ff8a3c 62%)', need: 90 }, { id: 'gold', name: '황금 판', sw: 'linear-gradient(120deg,#fff3c8,#c8912f 50%,#ffe9a8)', need: 320 }],
     actions: [{ id: 'beat', label: '리듬', on: () => rhythm, run() { rhythm = !rhythm; bt = 0; step = -1; if (rhythm) { w.store.toast('스위치를 켜면 악기가 하나씩 들어와요'); if (!list.some((o) => o.s && o.kind !== 'cover')) flip(list[0], .5, -.4); } } }, { id: 'off', label: '모두 끄기', run() { if (rhythm) { rhythm = false; w.store.sync(); } list.forEach((o, i) => { if (o.s) setTimeout(() => { if (o.s) { flip(o, .4, o.x * .2); w.wake(); } }, (list.length - i) * 55); }); } }],

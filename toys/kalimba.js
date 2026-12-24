@@ -51,6 +51,7 @@ export default (w) => {
   }
   function finish() { song = -1; w.store.set('song', ++songN); w.store.use(14); w.store.sync(); tines.map((t) => t).sort((a, b) => a.note - b.note).forEach((t, i) => setTimeout(() => { t.amp = .12; t.lit = 1; w.foley.note(look.notes[t.note], .34, { pan: X(t.k) * .2, kind: look.kind }); sparks.emit(X(t.k), 1.5, t.tip, 5, 1.6, 2.6, '#ffe39a', 1); w.wake(); }, 260 + i * 70)); }
   const api = {
+    keen: () => (loop.s > 0 || song >= 0 ? 600 : 8),
     frame: { w: 6.9, h: 1.3, d: 7, tilt: .34, fov: 22 },
     skins: [{ id: 'cherry', name: '벚나무', sw: 'linear-gradient(150deg,#d58955,#8a4426)' }, { id: 'bamboo', name: '대나무', sw: 'repeating-linear-gradient(90deg,#ecd39a 0 9px,#c79a57 9px 11px)' }, { id: 'glass', name: '유리', sw: 'radial-gradient(circle at 34% 28%,#fff,#a8e4ee 50%,#4f9fb0)' }, { id: 'night', name: '별밤', sw: 'radial-gradient(circle at 30% 30%,#ffe2a0 6%,transparent 8%),radial-gradient(circle at 66% 58%,#ffe2a0 8%,transparent 10%),#2a1d17', need: 130 }, { id: 'pearl', name: '자개', sw: 'conic-gradient(#ffe3f0,#d8f6ec,#fff6d8,#dfe0ff,#ffe3f0)', need: 480 }],
     actions: [{ id: 'song', label: () => (song >= 0 ? '그만' : '따라 치기'), run() { if (song >= 0) { song = -1; return; } song = songN % SONGS.length; notes = SONGS[song][1].split(' '); at = 0; w.store.toast(SONGS[song][0]); } }, { id: 'loop', label: () => loop.label, on: () => loop.s > 0, run() { loop.tap(); } }],

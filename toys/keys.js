@@ -64,6 +64,7 @@ export default (w) => {
     if (ha === 5) { laugh = 1.6; w.foley.hit('rubber', .9); ha = 0; }
   }
   const api = {
+    keen: () => (loop.s > 0 ? 600 : 5),
     frame: (a, land) => ({ w: W + .8, h: 1.3, d: D + .75, tilt: land ? .5 : .46, fov: 22 }),
     skins: [{ id: 'cream', name: '크림 조약돌', sw: 'linear-gradient(140deg,#f3ead6 48%,#e2573a 50%)' }, { id: 'blue', name: '짤깍 청축', sw: 'linear-gradient(140deg,#30383f 48%,#3f8fd6 50%)' }, { id: 'peach', name: '조용한 적축', sw: 'linear-gradient(140deg,#ffd3c4 48%,#ffb3a1 50%)' }, { id: 'wood', name: '나무 키캡', sw: 'linear-gradient(140deg,#f0d2a2 34%,#c97b4c 36% 66%,#5d3620 68%)', need: 160 }, { id: 'ice', name: '얼음 키캡', sw: 'linear-gradient(140deg,#fff,#a9e4ff 45%,#c7a6ff)', need: 600 }],
     actions: [{ id: 'voice', label: () => VOICE[voice], run() { voice = (voice + 1) % 3; w.store.set('voice', voice); w.foley.hit('plastic', .4); } }, { id: 'loop', label: () => loop.label, on: () => loop.s > 0, run() { loop.tap(); } }],

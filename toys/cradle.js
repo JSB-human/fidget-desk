@@ -68,6 +68,7 @@ export default (w) => {
   let clack = 0, clackAt = 2, lastClack = 0;
   const damp_ = (q, to, k, dt) => q + (to - q) * (1 - Math.exp(-k * dt));
   const api = {
+    keen: 25,
     frame: (a, land) => ({ w: land ? 11 : 7.6, h: 5.4, d: 3.4, tilt: land ? 1.3 : 1.12, fov: 24 }),
     skins: [{ id: 'steel', name: '쇠구슬', sw: 'radial-gradient(circle at 34% 28%,#fff,#aab4ba 45%,#4d585e)' }, { id: 'brass', name: '황동 구슬', sw: 'radial-gradient(circle at 34% 28%,#fff3c4,#d9a03c 50%,#7a4f12)' }, { id: 'glass', name: '유리 구슬', sw: 'radial-gradient(circle at 34% 28%,#fff,#5fb7e0 40%,#8a5fd0)' }, { id: 'wood', name: '나무 구슬', sw: 'radial-gradient(circle at 34% 28%,#f3d3a4,#b06f3b 60%,#6d3c1c)', need: 120 }, { id: 'planet', name: '행성', sw: 'radial-gradient(circle at 34% 28%,#bfe4ff,#2f6fb0 45%,#4f8f4a 60%,#10233c)', need: 420 }],
     setSkin(id) { look = LOOK[id]; balls.forEach((b, i) => { b.material.dispose(); b.material = look.ball(i); if (id === 'steel' || id === 'brass') mirror(b.material, mir, i); }); mir.baseC.value.set(look.base.b).lerp(new T.Color(look.base.a), .4); frame.material.dispose(); frame.material = look.frame(); base.material.dispose(); base.material = wood({ ...look.base, scale: .9, coat: .5, rough: .4 }); hot = 3; },

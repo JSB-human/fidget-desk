@@ -25,13 +25,13 @@ const BODY = {
 };
 
 export class Foley {
-  constructor() { this.live = 0; this.rigs = new Set(); this.lastBuzz = 0; }
+  constructor() { this.live = 0; this.rigs = new Set(); this.lastBuzz = 0; this.buzzV = 0; this.buzzEnd = 0; }
   get ctx() { const s = S(); return s && s.enabled ? s.ensureContext() : null; }
 
-  // 진동: 세기에 따라 3~30ms
+  // 진동: 살짝 7ms, 보통 14ms, 세게 24ms, 아주 세면 두 번. 센 진동이 울리는 동안 약한 것이 끊지 않게 한다
   buzz(v, gap = 14) {
-    const now = performance.now(); if (now - this.lastBuzz < gap) return; this.lastBuzz = now;
-    S().vibrate(Math.round(3 + cl(v) * 27));
+    const now = performance.now(); v = cl(v); if (v < .03 || now - this.lastBuzz < gap || (now < this.buzzEnd && v < this.buzzV + .12)) return;
+    const p = v > .86 ? [26, 22, 12] : Math.round(6 + v ** 1.25 * 24); this.lastBuzz = now; this.buzzV = v; this.buzzEnd = now + (v > .86 ? 60 : p + 10); S().vibrate(p);
   }
 
   hit(kind, v = .6, { pan = 0, pitch = 1, send = .4, buzz = true, long = 1, gain = 1 } = {}) {

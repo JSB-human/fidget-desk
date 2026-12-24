@@ -17,10 +17,17 @@ const MAPS = [
   ['못판', [...[-.6, -.2, .2, .6].map((x, i) => ['peg', x, -.62, 0]), ...[-.4, 0, .4].map((x) => ['peg', x, -.4, 0]), ...[-.6, -.2, .2, .6].map((x) => ['peg', x, -.18, 0]), ['bar', -.6, .22, 16, 2], ['bar', 0, .3, -12, 5], ['bar', .6, .22, -16, 8], ['wheel', -.3, .62, 0], ['wheel', .34, .62, 0]]],
   ['바람개비', [['wheel', 0, -.56, 0], ['rail', -.62, -.3, 26], ['rail', .62, -.3, -26], ['wheel', -.36, .02, 0], ['wheel', .38, .02, 0], ['bar', -.66, .4, 24, 4], ['bar', .66, .4, -24, 7], ['wheel', 0, .46, 0], ['peg', -.3, .68, 0], ['peg', .3, .68, 0]]]
 ];
+// 넓은 판에서는 양옆 빈자리까지 길이 이어지도록 조각을 더 놓는다
+const MORE = [
+  [['peg', -.93, -.36, 0], ['bar', -.86, -.02, 30, 9], ['peg', .1, -.62, 0], ['rail', .9, -.84, -20], ['peg', .94, -.16, 0], ['wheel', .88, .24, 0], ['bar', -.9, .42, 28, 1], ['peg', .08, .3, 0]],
+  [['bar', -.9, -.3, 34, 9], ['peg', -.52, -.02, 0], ['wheel', -.82, .2, 0], ['bar', .9, -.42, -32, 6], ['peg', .9, .2, 0], ['wheel', .82, .5, 0], ['peg', -.02, -.7, 0], ['peg', -.3, .06, 0]],
+  [['peg', -.88, -.4, 0], ['peg', .88, -.4, 0], ['peg', -.88, .02, 0], ['peg', .88, .02, 0], ['bar', -.88, .52, 26, 0], ['bar', .88, .52, -26, 10], ['peg', 0, .02, 0]],
+  [['bar', -.9, -.62, 30, 2], ['bar', .9, -.62, -30, 9], ['wheel', -.84, .08, 0], ['wheel', .84, .08, 0], ['peg', -.02, .02, 0]]
+];
 const BR = .19, TH = .11, LEN = { rail: 2, bar: 1.35 };
 
 export default (w) => {
-  const a = w.aspect, W = a < 1 ? 6.2 : clamp(6 * a, 6.6, 10), D = a < 1 ? clamp(6.2 / a, 6.6, 8.6) : 6, Y = .5, BY = Y + BR + .04, K = clamp(W / 6.2, 1, 1.45); let look = LOOK.glass, items = [], balls = [], flow = false, clock = 0, map = w.store.get('map', 0) % 4, hold = null, ci = 0, ringing = 0, seq = [], best = w.store.get('best', 0);
+  const a = w.aspect, W = a < 1 ? 6.2 : clamp(6 * a, 6.6, 10), D = a < 1 ? clamp(6.2 / a, 6.6, 8.6) : 6, Y = .5, BY = Y + BR + .04, K = clamp(W / 6.2, 1, 1.08); let look = LOOK.glass, items = [], balls = [], flow = false, clock = 0, map = w.store.get('map', 0) % 4, hold = null, ci = 0, ringing = 0, seq = [], best = w.store.get('best', 0);
   const sparks = new Sparks(w, 80, { size: .13 }), roll = w.foley.rub([[1, 1, 1.4, 1], [0, 3.4, 2, .25]], .25), bg = new T.SphereGeometry(BR, 28, 20);
   // ---------- 판과 테두리 ----------
   const board = w.add(mesh(new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2), wood(), { cast: false, pos: [0, Y - .06, 0] })), rs = new T.Shape(rrect(W + .5, D + .5, .45, 8).map(([x, z]) => new T.Vector2(x, z))); rs.holes.push(new T.Path(rrect(W, D, .25, 6).map(([x, z]) => new T.Vector2(x, z)))); const rim = w.add(mesh(new T.ExtrudeGeometry(rs, { depth: .8, bevelEnabled: true, bevelSize: .05, bevelThickness: .08, bevelSegments: 4 }).rotateX(Math.PI / 2).translate(0, .88, 0), wood())); w.add(contact(W + 2.4, D + 2.4, .6));
@@ -33,9 +40,9 @@ export default (w) => {
     if (kind === 'rail') { o.L = LEN.rail * K / 2; g.add(mesh(rbox(LEN.rail * K + TH * 2, .42, TH * 2.1, .1, 4).translate(0, .18, 0), railM[0]), ...[-.7 * K, .7 * K].map((q) => mesh(lathe([[0, .43], [.05, .43], [.08, .39], [.08, .3]], 20), brass, { pos: [q, 0, 0], cast: false }))); }
     if (kind === 'bar') { o.L = (LEN.bar - o.n * .045) * K / 2; const m = brushed(look.bar, .3); o.m = m; m.emissive = new T.Color('#ffb84a'); m.emissiveIntensity = 0; g.add(mesh(rbox(o.L * 2 + TH * 2, .16, TH * 2.4, .05, 3).translate(0, .28, 0), m), ...[-1, 1].map((q) => mesh(cyl(.045, .06, .3, 14), iron, { pos: [q * o.L * .72, .12, 0] })), ...[-1, 1].map((q) => mesh(new T.SphereGeometry(.06, 14, 10), iron, { pos: [q * o.L * .72, .37, 0], cast: false }))); }
     if (kind === 'peg') g.add(mesh(lathe([[0, .5], [.09, .49], [.13, .43], [.13, 0]], 28, .02), brass)); if (kind === 'wheel') { o.w = mesh(gearShape(), railM[1], { pos: [0, .2, 0] }); g.add(o.w, mesh(lathe([[0, .46], [.1, .45], [.14, .38], [.14, .3]], 24), brass)); }
-    g.position.set(o.x, Y - .04, o.z); g.rotation.y = o.r; w.add(g); items.push(o); return o; }
+    { const e = Math.max(0, W / 2 - .12 - (o.L + TH) * Math.abs(Math.cos(o.r)) - (kind === 'wheel' ? .95 : 0)); o.x = clamp(o.x, -e, e); } g.position.set(o.x, Y - .04, o.z); g.rotation.y = o.r; w.add(g); items.push(o); return o; }
   const wipe = () => { for (const o of items) { w.group.remove(o.g); o.g.traverse((m) => { m.geometry?.dispose(); }); o.m?.dispose(); } items = []; };
-  function lay(saved) { wipe(); MAPS[map][1].forEach((d) => make(d)); if (saved) saved.forEach((s, i) => { const o = items[i]; if (!o) return; o.x = clamp(s[0], -W / 2, W / 2); o.z = clamp(s[1], -D / 2, D / 2); o.r = o.to = s[2]; }); items.forEach((o, i) => { o.pop = 1 + i * .06; }); }
+  function lay(saved) { wipe(); (W > 7.6 ? [...MAPS[map][1].map(([k, x, ...r]) => [k, x * .84, ...r]), ...MORE[map]] : MAPS[map][1]).forEach((d) => make(d)); if (saved) saved.forEach((s, i) => { const o = items[i]; if (!o) return; o.x = clamp(s[0], -W / 2, W / 2); o.z = clamp(s[1], -D / 2, D / 2); o.r = o.to = s[2]; }); items.forEach((o, i) => { o.pop = 1 + i * .06; }); }
   const keep = () => w.store.set('lay' + map, items.map((o) => [+o.x.toFixed(2), +o.z.toFixed(2), +(o.to % 6.28318).toFixed(3)]));
 
   function add(x, z = -D / 2 + .32) { if (balls.length >= 18) { const b = balls.shift(); w.group.remove(b.m, b.s); b.m.material.dispose(); } const b = { x, z, vx: rand(-.5, .5), vz: .5, m: mesh(bg, look.ball(ci)), s: contact(.7, .7, .5, Y - .045), i: ci++, q: new T.Quaternion(), done: 0, y: 1.2, vy: 0, last: null, run: 0 }; w.add(b.m, b.s); balls.push(b); w.foley.hit(look.snd, .35, { pan: w.pan(x) }); w.wake(); return b; }
@@ -47,6 +54,7 @@ export default (w) => {
   }
   const near = (p) => { const q = p.at(Y + .3); let best_ = null, bd = Math.max(.42, 25 * w.unit); for (const o of items) { const c = Math.cos(o.r), s = -Math.sin(o.r), t = clamp((q.x - o.x) * c + (q.z - o.z) * s, -o.L, o.L), d = Math.hypot(q.x - o.x - c * t, q.z - o.z - s * t); if (d < bd) { bd = d; best_ = o; } } return best_; };
   const api = {
+    keen: 40,
     frame: { w: W + .6, h: 1, d: D + .6, tilt: .3, fov: 22 },
     skins: [{ id: 'glass', name: '유리구슬', sw: 'radial-gradient(circle at 36% 34%,#ff4f5e 20%,transparent 23%),radial-gradient(circle at 66% 62%,#2fa8e0 20%,transparent 23%),#f0d2a2' }, { id: 'steel', name: '쇠구슬', sw: 'radial-gradient(circle at 36% 34%,#fff,#8d9aa2 20%,transparent 23%),radial-gradient(circle at 66% 62%,#fff,#8d9aa2 20%,transparent 23%),#3f6f69' }, { id: 'wood', name: '나무 구슬', sw: 'radial-gradient(circle at 36% 34%,#f0d2a2 20%,transparent 23%),radial-gradient(circle at 66% 62%,#c97b4c 20%,transparent 23%),#6b412a' }, { id: 'candy', name: '사탕', sw: 'radial-gradient(circle at 36% 34%,#ff5f7a 20%,transparent 23%),radial-gradient(circle at 66% 62%,#5fd0b0 20%,transparent 23%),#fff1e2', need: 60 }, { id: 'night', name: '반딧불', sw: 'radial-gradient(circle at 36% 34%,#ffe08a 20%,transparent 23%),radial-gradient(circle at 66% 62%,#8fe0ff 20%,transparent 23%),#1b2140', need: 240 }],
     actions: [{ id: 'flow', label: '계속 굴리기', on: () => flow, run() { flow = !flow; clock = 0; if (flow && balls.length < 3) add(rand(-1.5, 1.5)); } }, { id: 'map', label: () => MAPS[map][0], run() { keep(); map = (map + 1) % 4; w.store.set('map', map); lay(w.store.get('lay' + map, null)); w.foley.hit('wood', .7); } }, { id: 'reset', label: '처음 길로', when: () => !!w.store.get('lay' + map, null) && api.moved, run() { w.store.set('lay' + map, null); api.moved = false; lay(null); w.foley.hit('wood', .7); w.store.sync(); } }],
