@@ -11,7 +11,7 @@ const LOOK = {
 const W = 6.4, D = 6.1, TOP = .5;
 
 export default (w) => {
-  let look = LOOK.alu, load = 0, party = 0, wasAll = false, needle = new Spring(70, 7), lastTick = 0, spinB = 0, hum = w.foley.hum([[1, .5], [2, .5], [3, .22], [5, .1]], 'triangle'), rub = w.foley.rub([[0, 1, 1.6, 1]], .2);
+  let look = LOOK.alu, load = 0, party = 0, wasAll = false, needle = new Spring(70, 7), lastTick = 0, spinB = 0, rhythm = false, bt = 0, step = -1, flash = [0, 0, 0], hum = w.foley.hum([[1, .5], [2, .5], [3, .22], [5, .1]], 'triangle'), rub = w.foley.rub([[0, 1, 1.6, 1]], .2);
   const sparks = new Sparks(w, 80, { size: .14 }), saved = w.store.get('on', []), C = new T.Color();
   const panel = w.add(mesh(rbox(W, TOP, D, .16, 4), metal('#fff'), { pos: [0, TOP / 2, 0] })); w.add(contact(W + 1.6, D + 1.6, .6));
   const decal = w.add(new T.Mesh(new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, depthWrite: false }))); decal.position.y = TOP + .003; decal.renderOrder = 1;
@@ -72,6 +72,7 @@ export default (w) => {
   return {
     frame: { w: W + .1, h: 1.1, d: D + .1, tilt: .3, fov: 22 },
     skins: [{ id: 'alu', name: '은빛 판', sw: 'linear-gradient(120deg,#f2f5f6,#9ca8ae 45%,#e9eef0)' }, { id: 'olive', name: '올리브 판', sw: 'linear-gradient(150deg,#7c8b60,#4c5838)' }, { id: 'radio', name: '나무 라디오', sw: 'linear-gradient(150deg,#d58955,#7e3b20 60%,#e4b85c 62%)' }, { id: 'cockpit', name: '조종석', sw: 'linear-gradient(150deg,#3b454c,#14181b 60%,#ff8a3c 62%)', need: 90 }, { id: 'gold', name: '황금 판', sw: 'linear-gradient(120deg,#fff3c8,#c8912f 50%,#ffe9a8)', need: 320 }],
+    actions: [{ id: 'beat', label: '리듬', on: () => rhythm, run() { rhythm = !rhythm; bt = 0; step = -1; if (rhythm) { w.store.toast('스위치를 켜면 악기가 하나씩 들어와요'); if (!list.some((o) => o.s && o.kind !== 'cover')) flip(list[0], .5, -.4); } } }, { id: 'off', label: '모두 끄기', run() { if (rhythm) { rhythm = false; w.store.sync(); } list.forEach((o, i) => { if (o.s) setTimeout(() => { if (o.s) { flip(o, .4, o.x * .2); w.wake(); } }, (list.length - i) * 55); }); } }],
     setSkin(id) { look = LOOK[id]; panel.material.dispose(); panel.material = look.panel(); M.knob.color.set(look.knob); M.cap.color.set(look.cap); M.bat.color.set(look.bat); M.plate.color.set(look.plate); engrave(); },
     hint: [[-1.28, 1.2, .5], [-1.28, 1.2, -.2]],
     down(p) { const o = p.o = near(p); if (!o) return; if (o === knob) { const q = p.at(TOP + .4); p.a = Math.atan2(q.x - .92, -(q.z - 1.95)); p.acc = 0; w.foley.hit('leaf', .3, { pan: p.pan }); } else if (o === fader) { p.off = p.at(TOP).z - (fader.z + fader.len / 2 - fader.v * fader.len); if (Math.abs(p.off) > .5) p.off = 0; w.foley.hit('tick', .3, { pan: p.pan }); } else { o.held = p; p.did = 0; if (o.kind === 'push') { w.foley.hit('plastic', .35 + p.force * .3, { pan: p.pan, pitch: 1.2 }); } } },
@@ -86,11 +87,19 @@ export default (w) => {
       let on = 0, tot = 0, mv = false; for (const o of list) { o.dip = damp(o.dip || 0, 0, 14, dt); o.lit = damp(o.lit ?? o.s, o.s ? 1 : 0, o.s ? 9 : 6, dt); const base = o.s; o.sp.to = base + (o.s ? -1 : 1) * o.pull * .3 + (o.held && o.kind === 'rocker' && !o.pull ? (o.s ? -.12 : .12) : 0); o.sp.step(dt); if (o.kind !== 'cover') { if (o.sp.x > 1.04) { o.sp.x = 1.04; o.sp.v *= -.3; } if (o.sp.x < -.04) { o.sp.x = -.04; o.sp.v *= -.3; } } else if (o.sp.x < 0) { o.sp.x = 0; o.sp.v *= -.25; } o.draw(o); on += o.w * o.s; tot += o.w; if (!o.sp.still || o.held) mv = true; if (o.lamp) o.lamp.to = o.s; }
       const bright = .35 + fader.v * .9, all = on === tot; if (all && !wasAll) { party = 3.4; w.store.use(12); [0, 90, 180, 300].forEach((d, i) => setTimeout(() => w.foley.note([523.3, 659.3, 784, 1046.5][i], .6, { kind: 'comb', pan: i * .3 - .5 }), d + 200)); sparks.emit(BX, 1.3, BZ, 30, 3, 4, '#ffd76a', 1.1); } wasAll = all; party = Math.max(0, party - dt);
       knob.g.rotation.y = -((-150 + (knob.a = damp(knob.a, knob.v + (knob.pull || 0) * .5, 34, dt)) * 27.3) * Math.PI / 180); fader.m.position.set(fader.x, TOP + .15, fader.z + fader.len / 2 - fader.v * fader.len); fader.line.position.copy(fader.m.position).y += .16; rub.set(clamp((fader.sv || 0) / 1500) * .16, 900 + fader.v * 1600, .4); fader.sv = damp(fader.sv || 0, 0, 12, dt);
+      if (rhythm) { // 여덟 칸을 돌며, 켜진 스위치만 소리를 낸다. 손잡이는 빠르기, 미는 손잡이는 밝기와 크기
+        bt += dt * (1.9 + knob.v * .34) * 2; const s = Math.floor(bt); if (s !== step) { step = s; const b = s % 8, F = w.foley, V = .45 + fader.v * .5; const S = (i) => list[i].s;
+          if (S(0) && (b === 0 || b === 4 || (b === 7 && s % 16 > 8))) { F.hit('hollow', V, { pitch: .5, pan: -.2 }); F.hit('felt', V, { pitch: .5, pan: -.2, buzz: false }); flash[0] = 1; }
+          if (S(1)) { F.puff(b % 2 ? 7200 : 5600, V * (b % 2 ? .3 : .16), b % 2 ? .08 : .035, .2, 9000); flash[1] = b % 2 ? 1 : .5; }
+          if (S(2) && (b === 2 || b === 6)) { F.puff(1700, V * .5, .12, .1, 2600); F.hit('wood', V * .8, { pitch: 1.5, pan: .1 }); flash[2] = 1; }
+          if (S(4) && b % 4 === 0) { F.note([261.6, 220, 174.6, 196][(s >> 3) % 4], V * .8, { kind: 'comb' }); F.note([392, 329.6, 261.6, 293.7][(s >> 3) % 4], V * .6, { kind: 'comb' }); }
+          if (S(5) && (b === 0 || b === 3 || b === 6)) F.note([130.8, 110, 87.3, 98][(s >> 3) % 4], V, { kind: 'bamboo', pan: -.3 });
+          if (S(6)) F.note([523.3, 659.3, 784, 1046.5, 784, 659.3, 880, 784][(b + (s >> 3) * 3) % 8] * ((s >> 3) % 4 === 1 ? .8409 : 1), V * .45, { kind: 'glass', pan: .4 }); if (b === 0 && on) { w.store.use(1); needle.v += 1.4; } } mv = true; }
       load = damp(load, on / tot, 5, dt); needle.to = clamp(load * (.35 + knob.v / 11 * .75) + (on ? Math.sin(t * 23) * .006 + Math.sin(t * 7.3) * .012 : 0) + (party ? .08 * Math.sin(t * 19) : 0), 0, 1.02); needle.step(dt); if (needle.x > 1.03) { needle.x = 1.03; needle.v *= -.4; } if (needle.x < 0) { needle.x = 0; needle.v *= -.4; } hand.rotation.y = -(-52 + needle.x * 104) * Math.PI / 180; face.material.emissiveIntensity = load * .32 * bright;
-      lamps.forEach((l, i) => { const k = party ? (Math.floor(t * 9) % 3 === i ? 1.4 : .15) : l.to; l.v = damp(l.v, k, l.v < k ? 12 : 7, dt); l.m.emissiveIntensity = l.v * 2.1 * bright; l.h.material.color.copy(l.col).multiplyScalar(l.v * bright); });
+      lamps.forEach((l, i) => { flash[i] = damp(flash[i], 0, 7, dt); const k = rhythm && !party ? l.to * (.3 + flash[i]) : party ? (Math.floor(t * 9) % 3 === i ? 1.4 : .15) : l.to; l.v = damp(l.v, k, l.v < k ? 12 : 7, dt); l.m.emissiveIntensity = l.v * 2.1 * bright; l.h.material.color.copy(l.col).multiplyScalar(l.v * bright); });
       const main = list[4].s; beacon.v = damp(beacon.v, main, 5, dt); spinB += dt * beacon.v * (3 + knob.v * .55); beam.rotation.y = -spinB; beam.material.uniforms.k.value = beacon.v * bright; beacon.m.emissiveIntensity = beacon.v * (1 + .7 * Math.cos(spinB * 2 + 1.5)) * bright; beacon.h.material.color.copy(beacon.col).multiplyScalar(beacon.v * bright * .8);
-      hum.set(load * .02 * (.5 + fader.v), 58 + knob.v * 5 + needle.v * 3); const f = sparks.update(dt); return mv || f || on > 0 || load > .003 || !needle.still || Math.abs(knob.a - knob.v) > .002 || party > 0 || w.pointers.size > 0;
+      hum.set(load * (rhythm ? .005 : .02) * (.5 + fader.v), 58 + knob.v * 5 + needle.v * 3); const f = sparks.update(dt); return mv || f || on > 0 || load > .003 || !needle.still || Math.abs(knob.a - knob.v) > .002 || party > 0 || w.pointers.size > 0;
     },
-    dispose() { hum.stop(); rub.stop(); }
+    dispose() { hum.stop(); rub.stop(); }, peek: () => ({ rhythm, step, on: list.map((o) => o.s) })
   };
 };

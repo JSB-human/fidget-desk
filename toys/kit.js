@@ -240,3 +240,12 @@ export class Sparks {
 }
 Sparks.tmp = new T.Color();
 export { T };
+
+// 친 것을 담아 되풀이한다: 누르면 담기 시작, 다시 누르면 처음부터 되풀이, 또 누르면 멈춤
+export class Loop {
+  constructor(w, play, name = '연주 담기') { this.w = w; this.play = play; this.name = name; this.s = 0; this.ev = []; this.n = 0; }
+  get label() { return [this.name, '되풀이', '멈추기'][this.s]; }
+  tap() { const w = this.w; if (this.s === 0) { this.s = 1; this.ev = []; this.t0 = 0; w.store.toast('지금부터 치는 것을 담아요'); } else if (this.s === 1) { if (!this.ev.length) { this.s = 0; w.store.toast('담은 것이 없어요'); return; } this.len = Math.max(.8, w.t - this.t0); const g = this.ev.length > 1 ? (this.ev[this.ev.length - 1][0]) / (this.ev.length - 1) : .5; if (this.len - this.ev[this.ev.length - 1][0] > g * 2.5) this.len = this.ev[this.ev.length - 1][0] + g; this.s = 2; this.at = w.t; this.n = 0; w.store.use(5); } else this.s = 0; }
+  add(e) { if (this.s !== 1) return; if (!this.ev.length) this.t0 = this.w.t; if (this.ev.length < 400) this.ev.push([this.w.t - this.t0, e]); }
+  update() { if (this.s !== 2) return this.s === 1; const p = this.w.t - this.at; while (this.n < this.ev.length && this.ev[this.n][0] <= p) this.play(this.ev[this.n++][1]); if (p >= this.len) { this.at += this.len; this.n = 0; } return true; }
+}

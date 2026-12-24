@@ -1,5 +1,5 @@
 // 키캡: 키마다 용수철이 있고, 축에 따라 걸리는 자리와 소리가 다르다
-import { T, GLOW, clamp, damp, rand, rbox, rrect, loft, mesh, metal, plastic, rubber, wood, WOODS, contact, canvasTex, Spring, grainNormal, merge } from './kit.js';
+import { T, GLOW, clamp, damp, rand, rbox, rrect, loft, mesh, metal, plastic, rubber, wood, WOODS, contact, canvasTex, Spring, grainNormal, merge, Loop } from './kit.js';
 
 const U = 1.02, ROWS = [['ㅂ', 'ㅈ', 'ㄷ', 'ㄱ'], ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ'], ['ㅋ', 'ㅌ', 'ㅊ', 'ㅍ'], ['ㅏ', 'ㅣ', 'ㅐ', 'ㅎ']];
 const CODE = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyK', 'KeyL', 'KeyO', 'KeyG', 'ShiftLeft', 'Space', 'Enter'];
@@ -23,8 +23,10 @@ function atlas(set, list) {
   });
 }
 
+const VOICE = ['타자 소리', '피아노', '북소리'], SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
+
 export default (w) => {
-  const list = [], W = 4 * U, D = 5 * U; let set = SET.cream, mats = [], caps = [], laugh = 0, lastPress = 0, lead = 0, ha = 0;
+  const list = [], W = 4 * U, D = 5 * U; let set = SET.cream, mats = [], caps = [], laugh = 0, lastPress = 0, lead = 0, ha = 0, voice = w.store.get('voice', 0); const loop = new Loop(w, (i) => { const k = list[i]; press(k, .6, k.x * .2, 1); k.ghost = .13; }, '친 것 담기');
   ROWS.forEach((r, z) => r.forEach((label, x) => list.push({ label, x: (x - 1.5) * U, z: (z - 2) * U, w: 1, tone: label === 'ㅎ' ? 2 : (z === 0 || z === 2) && x === 3 ? 1 : 0 })));
   list.push({ icon: 'shift', x: -1.5 * U, z: 2 * U, w: 1, tone: 1 }, { icon: 'space', x: 0, z: 2 * U, w: 2, tone: 0 }, { icon: 'enter', x: 1.5 * U, z: 2 * U, w: 1, tone: 2 });
   const capGeo = (k, i) => { const kw = k.w * U - .1, kd = U - .1, tilt = [-.05, 0, .05, .09, .12][Math.round(k.z / U) + 2];
@@ -41,11 +43,15 @@ export default (w) => {
   const glow = new T.InstancedMesh(new T.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ transparent: true, ...GLOW, depthWrite: false, map: canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }) }), list.length); list.forEach((k, i) => { glow.setMatrixAt(i, new T.Matrix4().makeScale(k.w, 1, 1).setPosition(k.x, .36, k.z)); glow.setColorAt(i, new T.Color(0)); }); pad.add(glow);
   list.forEach((k, i) => { k.s = new Spring(900, 34); k.g = capGeo(k, i); k.m = mesh(k.g, plastic('#fff')); k.m.userData.i = i; k.heat = 0; k.tx = k.tz = 0; k.m.position.set(k.x, .62, k.z); pad.add(k.m); caps.push(k.m); });
 
-  function press(k, f, pan) {
-    if (k.on) return; k.on = true; k.s.to = 1; k.s.v += 9 + f * 16; k.f = f; k.done = false; k.heat = 1; k.pan = pan;
+  function press(k, f, pan, auto) {
+    if (k.on) return; if (!auto) loop.add(list.indexOf(k)); k.ghost = 0; k.on = true; k.s.to = 1; k.s.v += 9 + f * 16; k.f = f; k.done = false; k.heat = 1; k.pan = pan;
   }
   function release(k) { if (!k.on) return; k.on = false; k.s.to = 0; k.up = true; }
+  // 피아노는 아래 줄이 낮은 음, 북소리는 줄마다 다른 악기
+  function play(k) { const i = list.indexOf(k), F = w.foley, v = .4 + k.f * .5, o = { pan: k.pan }; if (voice === 1) { const n = i > 15 ? [-12, -5, 12][i - 16] : SCALE[(3 - (i >> 2)) * 4 + i % 4]; F.note(261.63 * 2 ** (n / 12), v, { ...o, kind: set.sound === 'ice' ? 'glass' : set.sound === 'wood' ? 'bamboo' : 'tine' }); return; }
+    const r = i > 15 ? 3 : i >> 2, c = i > 15 ? i - 15 : i % 4; if (i === 17) { F.hit('hollow', 1, { ...o, pitch: .5 }); F.hit('felt', 1, { ...o, pitch: .5, buzz: false }); } else if (r === 0) F.hit(['glass', 'brass', 'chrome', 'steel'][c], v * .7, { ...o, pitch: 1.5 }); else if (r === 1) { F.puff(4200 + c * 1500, v * .3, .05 + c * .05, k.pan, 7000); F.hit('tick', v * .5, { ...o, pitch: 1.4 }); } else if (r === 2) { F.hit('wood', v, { ...o, pitch: [.8, 1.1, 1.5, 2][c] }); } else { F.hit('hollow', v, { ...o, pitch: .6 + c * .22 }); F.hit('felt', v * .7, { ...o, pitch: .7, buzz: false }); } }
   function sound(k, down) {
+    if (voice) { if (down) { play(k); w.foley.hit('thock', .2, { pan: k.pan }); } return; }
     const F = w.foley, big = k.w > 1, o = { pan: k.pan, pitch: (big ? .74 : 1) * (1 + (k.x * .012)) }, v = clamp(.35 + k.f * .6);
     if (set.sound === 'thock') { F.hit('thock', down ? v : v * .42, { ...o, pitch: o.pitch * (down ? 1 : 1.7) }); if (down) F.hit('plastic', v * .3, { ...o, buzz: false }); }
     else if (set.sound === 'blue') { F.hit('tick', down ? v * 1.1 : v * .7, { ...o, gain: 1.8 }); F.hit('plastic', down ? v * .8 : v * .4, { ...o, buzz: false }); }
@@ -60,6 +66,7 @@ export default (w) => {
   const api = {
     frame: (a, land) => ({ w: W + .8, h: 1.3, d: D + .75, tilt: land ? .5 : .46, fov: 22 }),
     skins: [{ id: 'cream', name: '크림 조약돌', sw: 'linear-gradient(140deg,#f3ead6 48%,#e2573a 50%)' }, { id: 'blue', name: '짤깍 청축', sw: 'linear-gradient(140deg,#30383f 48%,#3f8fd6 50%)' }, { id: 'peach', name: '조용한 적축', sw: 'linear-gradient(140deg,#ffd3c4 48%,#ffb3a1 50%)' }, { id: 'wood', name: '나무 키캡', sw: 'linear-gradient(140deg,#f0d2a2 34%,#c97b4c 36% 66%,#5d3620 68%)', need: 160 }, { id: 'ice', name: '얼음 키캡', sw: 'linear-gradient(140deg,#fff,#a9e4ff 45%,#c7a6ff)', need: 600 }],
+    actions: [{ id: 'voice', label: () => VOICE[voice], run() { voice = (voice + 1) % 3; w.store.set('voice', voice); w.foley.hit('plastic', .4); } }, { id: 'loop', label: () => loop.label, on: () => loop.s > 0, run() { loop.tap(); } }],
     setSkin(id) {
       set = SET[id]; mats.forEach((m) => { m.map?.dispose(); m.dispose(); }); body.material.dispose(); body.material = set.case(); plate.material.color.set(set.plate); swMat.color.set(set.sw); const map = atlas(set, list);
       mats = [0, 1, 2].map((t) => {
@@ -77,9 +84,9 @@ export default (w) => {
     key(e, d) { const i = CODE.indexOf(e.code); if (i < 0) return; if (i > 15) e.preventDefault(); w.wake(); d ? (w.store.touch(), press(list[i], rand(.55, .85), list[i].x * .2)) : release(list[i]); },
     mood() {},
     update(dt, t) {
-      let live = laugh > 0 || lead > 0; lead -= dt; laugh = Math.max(0, laugh - dt);
+      let live = loop.update() || laugh > 0 || lead > 0; lead -= dt; laugh = Math.max(0, laugh - dt);
       list.forEach((k, i) => {
-        const s = k.s, x0 = s.x;
+        const s = k.s, x0 = s.x; if (k.ghost > 0) { k.ghost -= dt; if (k.ghost <= 0) release(k); }
         // 축마다 다른 느낌: 청축·나무는 중간에 한 번 걸렸다 넘어간다
         s.k = k.on ? (s.x < .42 && (set.sound === 'blue' || set.sound === 'wood') ? 620 : 1500) : 760; s.c = k.on ? 46 : 30; s.step(dt); if (s.x > 1) { s.x = 1; s.v = -s.v * .18; }
         if (k.on && !k.done && s.x > .86) { k.done = true; sound(k, true); type(k); if (set.led) list.forEach((q) => { const d = Math.hypot(q.x - k.x, q.z - k.z); if (d) setTimeout(() => { q.heat = Math.max(q.heat, .75 - d * .14); w.wake(); }, d * 55); }); }
@@ -90,7 +97,7 @@ export default (w) => {
         if (!s.still || k.heat > 0) live = true;
       });
       glow.instanceColor.needsUpdate = true; glow.visible = !!set.led; return live;
-    }
+    }, peek: () => ({ voice, loop: loop.s, ev: loop.ev.length })
   };
   const C = new T.Color(); return api;
 };

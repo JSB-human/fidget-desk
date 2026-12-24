@@ -6,14 +6,16 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
   const keep = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (_) {} };
 
-  // 서랍에 든 물건. wide: 두 칸짜리
+  // 서랍에 든 물건. wide: 두 칸짜리, fresh: 처음 열 때까지 '새로' 표시
+  const GROUPS = [['hand', '손장난'], ['move', '움직임'], ['sound', '소리'], ['calm', '바라보기']];
   const TOYS = [
-    ['bubble', '뽁뽁이'], ['keys', '키캡', 'wide'], ['switches', '스위치'], ['safe', '금고'], ['spinner', '스피너'],
-    ['slime', '슬라임'], ['cradle', '진자'], ['dice', '주사위'], ['sand', '모래'], ['pond', '연못'], ['ink', '먹물'],
-    ['kalimba', '칼림바'], ['musicbox', '오르골'], ['fire', '불멍']
-  ].map(([id, name, wide]) => ({ id, name, wide: !!wide }));
+    ['bubble', '뽁뽁이', 'hand'], ['keys', '키캡', 'hand', 'wide'], ['soap', '비누 깎기', 'hand', 'fresh'], ['slime', '슬라임', 'hand'], ['zip', '지퍼', 'hand', 'fresh'], ['cube', '큐브', 'hand', 'fresh'], ['switches', '스위치', 'hand'], ['safe', '금고', 'hand'],
+    ['spinner', '스피너', 'move'], ['marble', '구슬 길', 'move', 'wide', 'fresh'], ['windup', '태엽', 'move', 'fresh'], ['dice', '주사위', 'move'], ['cradle', '진자', 'move'],
+    ['bowl', '싱잉볼', 'sound', 'fresh'], ['kalimba', '칼림바', 'sound'], ['musicbox', '오르골', 'sound'],
+    ['garden', '화분', 'calm', 'fresh'], ['magnet', '자석', 'calm', 'fresh'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
+  ].map(([id, name, group, ...o]) => ({ id, name, group, wide: o.includes('wide'), fresh: o.includes('fresh') }));
   const NAME = Object.fromEntries(TOYS.map((t) => [t.id, t.name]));
-  const VER = '20';
+  const VER = '22';
 
   // ---------- 알림과 만진 횟수 ----------
   const COUNT_KEY = 'fidget_desk_count_v1';
@@ -155,7 +157,7 @@
   let ticket = 0;
   async function show(id) {
     if (id === active) return; const mine = ++ticket, from = active; active = id; sound.playUiTap(); sound.vibrate(8);
-    all('.dock-item', dock).forEach((b) => { const on = b.dataset.target === id; b.classList.toggle('is-active', on); if (on) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } else b.removeAttribute('aria-current'); });
+    all('[data-target]', dock).forEach((b) => { const on = b.dataset.target === id; b.classList.toggle('is-active', on); if (on) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } else b.removeAttribute('aria-current'); });
     hideFinger(); toy = null; document.body.dataset.theme = prefs.theme; const atHome = id === 'home';
     document.body.classList.toggle('in-toy', !atHome); home.hidden = !atHome; view.hidden = atHome;
     $('brand-title').textContent = $('toy-name').textContent = atHome ? '손끝 작업실' : NAME[id]; actionBox.replaceChildren(); skinBox.replaceChildren();
@@ -171,7 +173,7 @@
   }
 
   // 3D를 못 그리는 기기: 물건 사진이 눌리고 소리가 난다
-  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood' };
+  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood', soap: 'leaf', cube: 'plastic', zip: 'tick', magnet: 'chrome', marble: 'glass', windup: 'latch', bowl: 'note', garden: 'drop' };
   let flat3d = null;
   function flatOff() { flat3d?.remove(); flat3d = null; view.classList.remove('is-flat'); }
   async function useFlat(id) {
@@ -183,15 +185,19 @@
   }
 
   // ---------- 첫 화면과 서랍 ----------
-  const cell = (t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cell' + (t.wide ? ' wide' : ''); b.dataset.target = t.id; b.innerHTML = `<span class="cell-pic">${pic(t.wide ? t.id + '-wide' : t.id, 256)}</span><strong>${t.name}</strong>`; b.onclick = () => { $('drawer-backdrop').hidden = true; show(t.id); }; return b; };
-  $('home-toy-grid').append(...TOYS.map(cell)); $('toy-grid-picker').append(...TOYS.map(cell));
-  dock.innerHTML = `<button type="button" class="dock-item is-active" data-target="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.500"/><path d="M5.500 9.500V20h13V9.500"/></svg><span>홈</span></button>` + TOYS.map((t) => `<button type="button" class="dock-item" data-target="${t.id}">${pic(t.id, 44)}<span>${t.name}</span></button>`).join('');
-  all('.dock-item', dock).forEach((b) => { b.onclick = () => show(b.dataset.target); });
+  const cell = (t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cell' + (t.wide ? ' wide' : ''); b.dataset.target = t.id; b.innerHTML = `<span class="cell-pic">${pic(t.wide ? t.id + '-wide' : t.id, 256)}</span><strong>${t.name}</strong>${t.fresh ? '<em>새로</em>' : ''}`; b.onclick = () => { $('drawer-backdrop').hidden = true; show(t.id); }; return b; };
+  // 종류별로 골라 보기: 첫 화면과 서랍이 같은 단추를 쓴다
+  function chips(grid) { grid.append(...TOYS.map(cell)); const box = document.createElement('div'); box.className = 'chips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '종류별로 보기'); box.innerHTML = [['', '전체'], ...GROUPS].map(([g, n]) => `<button type="button" data-group="${g}" aria-pressed="${!g}">${n}</button>`).join(''); grid.before(box);
+    const pick = (g) => { all('button', box).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g))); all('.cell', grid).forEach((c, i) => { c.hidden = !!g && TOYS[i].group !== g; }); grid.scrollTop = 0; }; all('button', box).forEach((b) => { b.onclick = () => { pick(b.dataset.group); sound.playUiTap(); }; }); return pick; }
+  chips($('home-toy-grid')); const pickDrawer = chips($('toy-grid-picker'));
+  dock.innerHTML = `<button type="button" class="dock-item dock-all" id="dock-all"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><circle cx="17" cy="17" r="4"/></svg><span>전체</span></button><button type="button" class="dock-item is-active" data-target="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.500"/><path d="M5.500 9.500V20h13V9.500"/></svg><span>홈</span></button>` + TOYS.map((t, i) => `<button type="button" class="dock-item${!i || TOYS[i - 1].group !== t.group ? ' is-first' : ''}" data-target="${t.id}">${pic(t.id, 44)}<span>${t.name}</span></button>`).join('');
+  all('[data-target]', dock).forEach((b) => { b.onclick = () => show(b.dataset.target); });
+  dock.addEventListener('wheel', (e) => { if (dock.scrollWidth > dock.clientWidth && !e.deltaX) { dock.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   function visited() { const n = TOYS.filter((t) => save.open[t.id]).length; $('home-visited-badge').textContent = `${n} / ${TOYS.length} 만져 봤어요`; all('.cell').forEach((c) => c.classList.toggle('is-visited', !!save.open[c.dataset.target])); }
   visited();
   const random = () => { const fresh = TOYS.filter((t) => t.id !== active && !save.open[t.id]), pool = fresh.length ? fresh : TOYS.filter((t) => t.id !== active); $('drawer-backdrop').hidden = true; show(pool[Math.random() * pool.length | 0].id); };
   $('home-random').onclick = $('drawer-random').onclick = random;
-  $('btn-all-toys').onclick = () => { all('#toy-grid-picker .cell').forEach((c) => c.classList.toggle('is-current', c.dataset.target === active)); openSheet('drawer-backdrop', true); };
+  $('btn-all-toys').onclick = $('dock-all').onclick = () => { pickDrawer(''); all('#toy-grid-picker .cell').forEach((c) => c.classList.toggle('is-current', c.dataset.target === active)); openSheet('drawer-backdrop', true); document.querySelector('#toy-grid-picker .is-current')?.scrollIntoView({ block: 'nearest' }); };
 
   // ---------- 분위기 한 번에 ----------
   const MOODS = {

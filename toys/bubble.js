@@ -9,8 +9,14 @@ const MODE = {
   pearl: { r: .5, gap: 1.07, h: .54, tint: '#ffe3f3', body: '#f4d9ee', op: .62, pearl: 1, kind: 'pop', pitch: 1.3, spark: '#ffd0f0' }
 };
 
+// 숨은 그림 (글자마다 색 하나)
+const PIC = [['하트', '.rr.rr.|rrrrrrr|rrrrrrr|rrrrrrr|.rrrrr.|..rrr..|...r...'], ['웃는 얼굴', '.yyyyy.|yyyyyyy|ykyyyky|yyyyyyy|ykyyyky|yykkkyy|.yyyyy.'], ['고양이', 'o.....o|oo...oo|ooooooo|okoooko|ooorooo|ooooooo|.ooooo.'], ['버섯', '..rrr..|.rwrrr.|rrrrwrr|rwrrrrr|..www..|..www..|..www..'], ['물고기', '.......|b..bbb.|bbbbbbb|bbbbbkb|bbbbbbb|b..bbb.|.......'], ['꽃', '..p.p..|.ppppp.|..pyp..|.ppppp.|..pgp..|...g.g.|...gg..'], ['오리', '..yyy..|..ykyo.|..yyy..|y.yyyy.|yyyyyyy|yyyyyy.|bbbbbbb'], ['수박', '.......|.......|rrkrkrr|rrrrrrr|grkrkrg|.grrrg.|..ggg..']];
+const INK = { r: '#f04a5a', y: '#ffc42e', k: '#2b2f38', o: '#f5943a', b: '#3d9be0', p: '#ff8fbd', g: '#45b066', w: '#fff4e2' };
+const TUNES = [['작은 별', '0 0 4 4 5 5 4 3 3 2 2 1 1 0 4 4 3 3 2 2 1 4 4 3 3 2 2 1 0 0 4 4 5 5 4 3 3 2 2 1 1 0'], ['환희의 송가', '2 2 3 4 4 3 2 1 0 0 1 2 2 1 1 2 2 3 4 4 3 2 1 0 0 1 2 1 0 0'], ['징글벨', '2 2 2 2 2 2 2 4 0 1 2 3 3 3 3 3 2 2 2 2 1 1 2 1 4 2 2 2 2 2 2 2 4 0 1 2 3 3 3 3 3 2 2 2 4 4 3 1 0'], ['나비야', '4 2 2 3 1 1 0 1 2 3 4 4 4 4 2 2 2 3 1 1 0 2 4 4 2 2 2']], MAJ = [523.25, 587.33, 659.26, 698.46, 783.99, 880];
+const PLAY = ['그냥 터뜨리기', '숨은 그림', '노래 방울'];
+
 export default (w) => {
-  let mode = MODE.clear, mode_ = 'clear', items = [], inst, sheet, mat, left = 0, swap = 0, sheets = w.store.get('sheets', 0), geoD, press, seed, live = 1, combo = 0, lastPop = 0;
+  let mode = MODE.clear, mode_ = 'clear', items = [], inst, sheet, mat, left = 0, swap = 0, sheets = w.store.get('sheets', 0), geoD, press, seed, live = 1, combo = 0, lastPop = 0, play = w.store.get('play', 0), picN = w.store.get('pic', 0), tune = w.store.get('tune', 0), at = 0, dots = null, picLeft = 0;
   const root = w.add(new T.Group()), sparks = new Sparks(w, 160, { size: .16, gravity: -5 }), M = new T.Matrix4(), C = new T.Color();
 
   let W = 7, D = 7; const api = {};
@@ -47,7 +53,8 @@ export default (w) => {
   function layout() {
     const out = [], g = mode.gap, dome = mode.kind === 'dome', rowH = dome ? g : g * .87, cols = Math.max(3, Math.round((W - .2) / g)), rows = Math.max(3, Math.round((D - .2 - (mode.r * 2 - rowH)) / rowH));
     api.dim = [cols * g + .3, (rows - 1) * rowH + mode.r * 2 + (dome ? .7 : .34)]; for (let z = 0; z < rows; z++) { const off = !dome && z % 2, n = cols - (off ? 1 : 0); for (let x = 0; x < n; x++) out.push({ x: (x - (n - 1) / 2) * g, z: (z - (rows - 1) / 2) * rowH, row: z, p: 0, pv: 0, o: 0, on: null, wait: 0, lucky: 0 }); }
-    if (mode.spark || mode_ === 'clear') out[Math.random() * out.length | 0].lucky = 1; return out;
+    if (mode.spark || mode_ === 'clear') out[Math.random() * out.length | 0].lucky = 1; picLeft = 0;
+    if (play === 1) { const q = PIC[picN % PIC.length][1].split('|'), S = Math.min(cols * g, rows * rowH) / 7, big = cols < 6 || rows < 6; for (const b of out) { const c = big ? 'rybpgo'[(b.row + (b.x / g + 9 | 0)) % 6] : q[Math.floor(b.z / S + 3.5)]?.[Math.floor(b.x / S + 3.5)]; if (INK[c]) { b.pic = INK[c]; picLeft++; } } } return out;
   }
   function build() {
     root.clear(); inst?.geometry.dispose(); inst?.dispose(); mat?.dispose(); if (sheet) { sheet.geometry.dispose(); sheet.material.dispose(); }
@@ -70,27 +77,33 @@ export default (w) => {
       const pm = new T.MeshPhysicalMaterial({ color: mode.body, roughness: mode.metal ? .32 : .16, metalness: mode.metal ? .6 : 0, transparent: true, opacity: mode.metal ? .62 : mode.pearl ? .44 : .2, clearcoat: 1, clearcoatRoughness: .1, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.3 }); sheet = mesh(pg, pm, { cast: false }); sheet.renderOrder = 1;
       const shade = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), contact(1, 1, .3).material, items.length); items.forEach((b, i) => shade.setMatrixAt(i, M.makeScale(mode.r * 2.6, 1, mode.r * 2.6).setPosition(b.x + mode.r * .24, .012, b.z + mode.r * .24))); shade.renderOrder = 0; root.add(shade);
     }
+    dots = null; if (play === 1 && !dome) { dots = new T.InstancedMesh(new T.CircleGeometry(mode.r * .93, 28).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ roughness: .7 }), items.length); items.forEach((b, i) => { dots.setMatrixAt(i, M.makeScale(0, 0, 0)); dots.setColorAt(i, C.set(b.pic || '#ffffff')); }); dots.receiveShadow = true; dots.frustumCulled = false; dots.renderOrder = 1; root.add(dots); }
     root.add(sheet, inst); const c = contact(W + 1.4, D + 1.4, dome ? .6 : .26); root.add(c); live = 1;
   }
 
   let want = size(w.aspect); [W, D] = want;
   const near = (p) => { const q = p.at(mode.kind === 'dome' ? .5 : mode.h * .5); let best = null, bd = mode.r * 1.04; for (const b of items) { const d = Math.hypot(b.x - q.x, b.z - q.z); if (d < bd) { bd = d; best = b; } } return best; };
+  function found(b, on, pan) { // 터진 자리에서 색이 드러난다
+    const i = items.indexOf(b); if (dots) { dots.setMatrixAt(i, M.makeScale(b.pic ? 1 : 0, 1, b.pic ? 1 : 0).setPosition(b.x, .045, b.z)); dots.instanceMatrix.needsUpdate = true; } else { inst.setColorAt(i, C.set(on ? b.pic || '#e9e4da' : mode.rows[b.row % mode.rows.length])); inst.instanceColor.needsUpdate = true; }
+    if (!b.pic) return; picLeft += on ? -1 : 1; if (on) w.foley.note(MAJ[(b.row * 2 + i) % 6], .25, { pan, kind: 'glass' }); if (picLeft === 0) { const nm = PIC[picN % PIC.length][0]; w.store.toast(items.length > 34 ? `숨은 그림: ${nm}` : '알록달록 다 찾았어요'); w.store.use(12); w.store.set('pic', ++picN); for (const q of items) if (q.pic) sparks.emit(q.x, .4, q.z, 2, 1.6, 3, q.pic, 1.1); [784, 988, 1175, 1568].forEach((f, k) => setTimeout(() => w.foley.note(f, .5, { kind: 'glass', pan: k * .2 - .3 }), 120 + k * 90)); if (mode.kind === 'dome') setTimeout(() => { if (w.toy === api) { for (const q of items) q.o = 0; build(); w.wake(); } }, 2200); }
+  }
+  function sing(pan) { const s = TUNES[tune % TUNES.length], n = s[1].split(' '); w.foley.note(MAJ[+n[at]], .62, { pan, kind: 'tine' }); if (++at >= n.length) { at = 0; w.store.toast(`한 곡 끝: ${s[0]}`); w.store.set('tune', ++tune); w.store.use(10); } }
   function pop(b, v, pan) {
     const now = w.t; combo = now - lastPop < .5 ? combo + 1 : 0; lastPop = now; const F = w.foley;
-    if (mode.kind === 'dome') { b.o = b.o ? 0 : 1; b.pv = 0; F.hit('pop', .4 + v * .5, { pan, pitch: (b.o ? .92 : 1.25) * rand(.94, 1.06), gain: .8 }); F.hit('rubber', .3 + v * .5, { pan, pitch: b.o ? 1.7 : 2.1, buzz: false }); w.store.use(1); left += b.o ? -1 : 1; if (!left) setTimeout(() => { for (const q of items) { q.o = 0; } left = items.length; w.wake(); F.hit('hollow', .9, { pitch: .8 }); w.store.use(6); live = 1; }, 420); return; }
+    if (mode.kind === 'dome') { b.o = b.o ? 0 : 1; b.pv = 0; if (play === 1) found(b, !!b.o, pan); if (play === 2) sing(pan); F.hit('pop', .4 + v * .5, { pan, pitch: (b.o ? .92 : 1.25) * rand(.94, 1.06), gain: .8 }); F.hit('rubber', .3 + v * .5, { pan, pitch: b.o ? 1.7 : 2.1, buzz: false }); w.store.use(1); left += b.o ? -1 : 1; if (!left && play !== 1) setTimeout(() => { for (const q of items) { q.o = 0; } left = items.length; w.wake(); F.hit('hollow', .9, { pitch: .8 }); w.store.use(6); live = 1; }, 420); return; }
     if (b.o) { F.hit('leaf', .25 + v * .3, { pan, pitch: rand(.8, 1.5) }); return; }
-    b.o = 1; b.wait = 0; left--; F.hit('pop', .42 + v * .6, { pan, pitch: mode.pitch * (1 + Math.min(combo, 12) * .012) * rand(.9, 1.12) }); if (mode.kind === 'pop') F.hit('leaf', .3 + v * .3, { pan, pitch: mode.pitch * 1.3, buzz: false }); w.store.use(mode === MODE.big ? 2 : 1);
+    b.o = 1; b.wait = 0; left--; if (play === 1) found(b, true, pan); if (play === 2) sing(pan); F.hit('pop', .42 + v * .6, { pan, pitch: mode.pitch * (1 + Math.min(combo, 12) * .012) * rand(.9, 1.12) }); if (mode.kind === 'pop') F.hit('leaf', .3 + v * .3, { pan, pitch: mode.pitch * 1.3, buzz: false }); w.store.use(mode === MODE.big ? 2 : 1);
     if (mode.spark) sparks.emit(b.x, .3, b.z, 5, 1.6, 2.4, mode.spark, .7); if (b.lucky) { sparks.emit(b.x, .4, b.z, 34, 3.4, 5, mode.spark || '#ffd76a', 1.2); F.note(1318.5, .6, { pan, kind: 'glass' }); F.note(1760, .4, { pan, kind: 'glass' }); w.store.use(5); }
     // 옆 방울이 움찔한다
     for (const q of items) { const d = Math.hypot(q.x - b.x, q.z - b.z); if (q !== b && !q.o && d < mode.gap * 1.2) q.pv += 2.4 * v; }
-    if (!left) setTimeout(() => fresh(), 520);
+    if (!left) setTimeout(() => fresh(), play === 1 ? 1700 : 520);
   }
   function fresh() { if (swap) return; swap = .001; w.store.set('sheets', ++sheets); for (let i = 0; i < 5; i++) setTimeout(() => w.foley.puff(rand(2600, 5200), .16, .12, (i - 2) * .3), i * 45); w.wake(); }
 
   Object.assign(api, {
     frame: (a) => { const [x, z] = size(a); if (Math.abs(x - want[0]) > .3) { want = [x, z]; [W, D] = want; if (items.length) build(); } return { w: W + .1, h: .5, d: D, tilt: .36, fov: 20 }; },
     skins: [{ id: 'clear', name: '보통 방울', sw: 'radial-gradient(circle at 36% 30%,#fff 8%,#d5edf7 30%,#6fabc6 80%)' }, { id: 'big', name: '큰 방울', sw: 'radial-gradient(circle at 36% 30%,#fff 14%,#bfe2f1 50%,#3f7f9d)' }, { id: 'popit', name: '실리콘 팝잇', sw: 'linear-gradient(180deg,#f2583e 20%,#f7cf45 20% 40%,#5dbb74 40% 60%,#3f98d8 60% 80%,#7a6fd6 80%)' }, { id: 'gold', name: '금빛 방울', sw: 'radial-gradient(circle at 36% 30%,#fffbe0,#e9b63f 55%,#8a5a12)', need: 150 }, { id: 'pearl', name: '진주 방울', sw: 'radial-gradient(circle at 36% 30%,#fff,#ffd3ec 35%,#c9d3ff 65%,#c4f0e4)', need: 500 }],
-    actions: [{ id: 'new', label: '새 시트', run: fresh }],
+    actions: [{ id: 'play', label: () => PLAY[play], run() { play = (play + 1) % 3; at = 0; w.store.set('play', play); fresh(); if (play === 1) w.store.toast('터뜨리면 그림이 드러나요'); if (play === 2) w.store.toast('터뜨릴 때마다 다음 음이 나와요'); } }, { id: 'new', label: '새 시트', run: fresh }],
     setSkin(id) { mode = MODE[id]; mode_ = id; [W, D] = want; build(); if (w.toy) w.resize(); swap = .5; api.s2 = 1; },
     hint: [[-1.6, .4, -1.4], [-1.6, .4, .2], [1.6, .4, .2], [1.6, .4, 1.8]],
     down(p) { const b = near(p); p.b = b; if (b) { b.on = p; b.v0 = p.force; if (b.o) pop(b, p.force, p.pan); else { w.foley.buzz(.12); if (mode.kind !== 'dome') w.foley.hit('leaf', .16, { pan: p.pan, pitch: .7, buzz: false }); } } },
@@ -106,7 +119,7 @@ export default (w) => {
         if (b.on && !b.o && mode.kind !== 'dome' && b.p > .93) { pop(b, clamp(.55 + b.on.held), b.on.pan); b.pop = 0; }
         b.pop = damp(b.pop || 0, b.o, mode.kind === 'dome' ? 22 : 38, dt); if (Math.abs(b.p - to) > .003 || Math.abs(b.pop - b.o) > .003 || Math.abs(b.pv) > .02) mv = true; press.setXY(i, b.p, b.pop);
       }); press.needsUpdate = true; return mv;
-    }
+    }, peek: () => ({ play, left, picLeft, at, n: items.length, items: items.map((b) => [b.x, b.z, b.o]) })
   });
   return api;
 };

@@ -1,5 +1,5 @@
 // 칼림바: 쇠막대를 누르면 휘고, 놓는 순간의 휜 만큼 울린다
-import { T, GLOW, clamp, damp, rbox, rrect, cyl, mesh, merge, metal, plastic, spun, lathe, wood, WOODS, contact, canvasTex, Sparks } from './kit.js';
+import { T, GLOW, clamp, damp, rbox, rrect, cyl, mesh, merge, metal, plastic, spun, lathe, wood, WOODS, contact, canvasTex, Sparks, Loop } from './kit.js';
 
 const N = 9, C4 = 261.63, step = (n) => C4 * 2 ** (n / 12);
 const MAJ = [0, 2, 4, 5, 7, 9, 11, 12, 14].map(step), PEN = [0, 2, 4, 7, 9, 12, 14, 16, 19].map(step);
@@ -15,12 +15,14 @@ const SONGS = [
   ['작은 별', '0 0 4 4 5 5 4 . 3 3 2 2 1 1 0 . 4 4 3 3 2 2 1 . 4 4 3 3 2 2 1 . 0 0 4 4 5 5 4 . 3 3 2 2 1 1 0'],
   ['환희의 송가', '2 2 3 4 4 3 2 1 0 0 1 2 2 1 1 . 2 2 3 4 4 3 2 1 0 0 1 2 1 0 0'],
   ['비행기', '2 1 0 1 2 2 2 . 1 1 1 . 2 4 4 . 2 1 0 1 2 2 2 . 1 1 2 1 0'],
-  ['나비야', '4 2 2 . 3 1 1 . 0 1 2 3 4 4 4 . 4 2 2 2 3 1 1 . 0 2 4 4 2 2 2']
+  ['나비야', '4 2 2 . 3 1 1 . 0 1 2 3 4 4 4 . 4 2 2 2 3 1 1 . 0 2 4 4 2 2 2'],
+  ['징글벨', '2 2 2 . 2 2 2 . 2 4 0 1 2 . 3 3 3 3 3 2 2 2 2 1 1 2 1 . 4 . 2 2 2 . 2 2 2 . 2 4 0 1 2 . 3 3 3 3 3 2 2 2 4 4 3 1 0'],
+  ['런던 다리', '4 5 4 3 2 3 4 . 1 2 3 . 2 3 4 . 4 5 4 3 2 3 4 . 1 . 4 . 2 0']
 ];
 const ORDER = [7, 5, 3, 1, 0, 2, 4, 6, 8]; // 가운데가 가장 낮다
 
 export default (w) => {
-  const X = (k) => (k - (N - 1) / 2) * .66, BR = -1.45, tines = [], sparks = new Sparks(w, 90, { size: .13, gravity: -2 }); let look = LOOK.cherry, song = -1, at = 0, notes = [], songN = w.store.get('song', 0), bodyV = 0, bodyX = 0, ring = 0;
+  const X = (k) => (k - (N - 1) / 2) * .66, BR = -1.45, tines = [], sparks = new Sparks(w, 90, { size: .13, gravity: -2 }); let look = LOOK.cherry, song = -1, at = 0, notes = [], songN = w.store.get('song', 0), bodyV = 0, bodyX = 0, ring = 0; const loop = new Loop(w, ([k, v]) => pluck(tines[k], v, 0, 1));
   const g = w.add(new T.Group()); w.add(contact(8, 8.4, .6));
   const shape = new T.Shape(), H = 6.9, W1 = 6.1, W2 = 6.75; shape.moveTo(-W1 / 2 + .5, -H / 2); shape.quadraticCurveTo(0, -H / 2 - .22, W1 / 2 - .5, -H / 2); shape.quadraticCurveTo(W1 / 2, -H / 2, W1 / 2 + .03, -H / 2 + .5); shape.bezierCurveTo(W1 / 2 - .1, -.4, W2 / 2 + .02, .6, W2 / 2, H / 2 - 1); shape.quadraticCurveTo(W2 / 2 - .05, H / 2, W2 / 2 - 1, H / 2); shape.lineTo(-W2 / 2 + 1, H / 2); shape.quadraticCurveTo(-W2 / 2 + .05, H / 2, -W2 / 2, H / 2 - 1); shape.bezierCurveTo(-W2 / 2 - .02, .6, -W1 / 2 + .1, -.4, -W1 / 2 - .03, -H / 2 + .5); shape.quadraticCurveTo(-W1 / 2, -H / 2, -W1 / 2 + .5, -H / 2);
   const hole = new T.Path(); hole.absarc(0, 1.35, .86, 0, 7, true); shape.holes.push(hole);
@@ -43,15 +45,15 @@ export default (w) => {
   tines.forEach((t) => shape_(t, 0));
 
   const near = (p) => { const q = p.at(1.3); if (q.z < BR + .1 || q.z > 4) return null; const k = Math.round(q.x / .66 + (N - 1) / 2); return k < 0 || k >= N || Math.abs(q.x - X(k)) > .35 ? null : tines[k]; };
-  function pluck(t, v, pan) {
-    v = clamp(v, .12, 1.1); t.amp = Math.max(t.amp * .4, .05 + v * .16); t.ph = 0; t.last = w.t; bodyV += v * .9; ring = Math.max(ring, v); w.foley.note(look.notes[t.note], v, { pan: X(t.k) * .2, kind: look.kind }); w.store.use(1); t.lit = Math.max(t.lit, .3 * v);
-    if (song >= 0) { while (notes[at] === '.') at++; if (+notes[at] === t.note) { at++; while (notes[at] === '.') at++; t.lit = 1; if (at >= notes.length) finish(); } }
+  function pluck(t, v, pan, auto) {
+    v = clamp(v, .12, 1.1); if (!auto) loop.add([t.k, v]); t.amp = Math.max(t.amp * .4, .05 + v * .16); t.ph = 0; t.last = w.t; bodyV += v * .9; ring = Math.max(ring, v); w.foley.note(look.notes[t.note], v, { pan: X(t.k) * .2, kind: look.kind }); w.store.use(1); t.lit = Math.max(t.lit, .3 * v);
+    if (song >= 0 && !auto) { while (notes[at] === '.') at++; if (+notes[at] === t.note) { at++; while (notes[at] === '.') at++; t.lit = 1; if (at >= notes.length) finish(); } }
   }
   function finish() { song = -1; w.store.set('song', ++songN); w.store.use(14); w.store.sync(); tines.map((t) => t).sort((a, b) => a.note - b.note).forEach((t, i) => setTimeout(() => { t.amp = .12; t.lit = 1; w.foley.note(look.notes[t.note], .34, { pan: X(t.k) * .2, kind: look.kind }); sparks.emit(X(t.k), 1.5, t.tip, 5, 1.6, 2.6, '#ffe39a', 1); w.wake(); }, 260 + i * 70)); }
   const api = {
     frame: { w: 6.9, h: 1.3, d: 7, tilt: .34, fov: 22 },
     skins: [{ id: 'cherry', name: '벚나무', sw: 'linear-gradient(150deg,#d58955,#8a4426)' }, { id: 'bamboo', name: '대나무', sw: 'repeating-linear-gradient(90deg,#ecd39a 0 9px,#c79a57 9px 11px)' }, { id: 'glass', name: '유리', sw: 'radial-gradient(circle at 34% 28%,#fff,#a8e4ee 50%,#4f9fb0)' }, { id: 'night', name: '별밤', sw: 'radial-gradient(circle at 30% 30%,#ffe2a0 6%,transparent 8%),radial-gradient(circle at 66% 58%,#ffe2a0 8%,transparent 10%),#2a1d17', need: 130 }, { id: 'pearl', name: '자개', sw: 'conic-gradient(#ffe3f0,#d8f6ec,#fff6d8,#dfe0ff,#ffe3f0)', need: 480 }],
-    actions: [{ id: 'song', label: () => (song >= 0 ? '그만' : '따라 치기'), run() { if (song >= 0) { song = -1; return; } song = songN % SONGS.length; notes = SONGS[song][1].split(' '); at = 0; w.store.toast(SONGS[song][0]); } }],
+    actions: [{ id: 'song', label: () => (song >= 0 ? '그만' : '따라 치기'), run() { if (song >= 0) { song = -1; return; } song = songN % SONGS.length; notes = SONGS[song][1].split(' '); at = 0; w.store.toast(SONGS[song][0]); } }, { id: 'loop', label: () => loop.label, on: () => loop.s > 0, run() { loop.tap(); } }],
     setSkin(id) { look = LOOK[id]; body.material.dispose(); body.material = look.body(); const old = tineM; tineM = look.wood ? wood({ a: '#f0d79f', b: '#c08f4c', scale: 2.4, axis: 'z', coat: .4 }) : metal(look.tine, .3); tines.forEach((t) => { t.m.material = tineM; }); old.dispose(); barM.color.set(look.bar); stars.visible = !!look.stars; inlay.visible = !look.wood; dark.visible = id !== 'glass'; },
     hint: [[X(2), 1.3, 1.6], [X(4), 1.3, 2.4], [X(6), 1.3, 1.6]],
     down(p) { const t = p.t = near(p); if (t) { t.on = p; p.tz = p.at(1.3).z; t.amp *= .2; w.foley.buzz(.12); } else { const q = p.at(.9); if (Math.abs(q.x) < 3.4 && Math.abs(q.z) < 3.5) { w.foley.hit(look.kind === 'glass' ? 'glass' : 'hollow', .3 + p.force * .5, { pan: p.pan, pitch: Math.hypot(q.x, q.z - 1.35) < .9 ? .8 : 1.5 }); bodyV += .8; } } },
@@ -60,11 +62,11 @@ export default (w) => {
     key(e, d) { const k = 'asdfghjkl'.indexOf(e.key); if (d && k >= 0) { w.wake(); w.store.touch(); pluck(tines[k], .7, 0); } },
     shake(s) { const t = tines[Math.random() * N | 0]; pluck(t, s * .6, 0); },
     update(dt, t) {
-      let mv = song >= 0; const next = song >= 0 ? +notes[at] : -1;
+      let mv = loop.update() || song >= 0; const next = song >= 0 ? +notes[at] : -1;
       for (const q of tines) { const to = q.on ? clamp(.2 + q.on.held * 1.2, 0, .5) : 0; q.bend = q.on ? damp(q.bend, to, 20, dt) : damp(q.bend, 0, 60, dt); q.amp *= Math.exp(-dt * (look.wood ? 7 : 2.1)); q.ph += dt * (92 - q.L * 9); const y = -q.bend + q.amp * Math.sin(q.ph) * (1 + q.L * .1); if (Math.abs(y - (q.y || 0)) > .0008) { shape_(q, y); mv = true; }
         q.lit = damp(q.lit, 0, 3, dt); const target = q.note === next ? .62 + .3 * Math.sin(t * 5) : 0; q.g = damp(q.g || 0, target, 10, dt); const v = q.lit + q.g; q.glow.material.color.set(q.g > .05 ? '#ffc94a' : '#fff1c4').multiplyScalar(v); q.glow.position.y = 1.42 + (q.g > .05 ? .1 * Math.abs(Math.sin(t * 2.5)) : 0); if (v > .004) mv = true; }
       bodyV += (-bodyX * 420 - bodyV * 16) * dt; bodyX += bodyV * dt; g.position.y = -bodyX * .3; const f = sparks.update(dt); return mv || f || Math.abs(bodyV) > .004;
-    }
+    }, peek: () => ({ song, at, loop: loop.s, ev: loop.ev.length })
   };
   return api;
 };
