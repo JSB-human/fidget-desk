@@ -22,18 +22,21 @@ export default (w) => {
         // aP.x 눌림, aP.y 터짐
         vec3 bub(vec2 q){ float r = length(q), k = 1. - r*r; float round = k <= 0. ? 0. : pow(k, .56);
           float dent = aP.x * exp(-r*r*3.2); float full = round * (1. - aP.x*.16) - dent * .62 * round + aP.x*.1*smoothstep(.45,.8,r)*(1.-smoothstep(.8,1.,r));
-          ${dome ? 'float y = mix(full, -round*.92 + .0, aP.y);' : `float wr = nn(vec3(q*2.7, aS*19.))*.5 + nn(vec3(q*6.5, aS*31.))*.3; float cr = abs(nn(vec3(q*3.4 + 3., aS*47.)) - .5)*2.; float flatb = round * (.05 + wr*.36 + (1.-cr)*.2) * (.55 + .45*fract(aS*7.3));
+          ${dome ? 'float y = mix(full, -round*.92 + .0, aP.y);' : `float wr = nn(vec3(q*2.3, aS*19.))*.6 + nn(vec3(q*3.9, aS*31.))*.2; float cr = abs(nn(vec3(q*3.4 + 3., aS*47.)) - .5)*2.; float flatb = round * (.05 + wr*.36 + (1.-cr)*.2) * (.55 + .45*fract(aS*7.3));
           float y = mix(full, flatb, aP.y);`} return vec3(q.x, y, q.y); }`)
         .replace('#include <beginnormal_vertex>', `vec2 q0 = position.xz; vec3 b0 = bub(q0), bx = bub(q0 + vec2(.012, 0.)) - b0, bz = bub(q0 + vec2(0., .012)) - b0; vec3 objectNormal = normalize(cross(vec3(bz.x, bz.y*H_, bz.z), vec3(bx.x, bx.y*H_, bx.z))); vPop = aP.y; vLoc = b0;`.replace(/H_/g, (m.userData.h / m.userData.r).toFixed(3)))
         .replace('#include <begin_vertex>', 'vec3 transformed = b0;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPop; varying vec3 vLoc;')
+        // 터진 비닐은 번쩍이지 않고 뿌옇게 구겨진다
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+          ${dome ? '' : 'material.roughness = mix(material.roughness, .5, vPop); material.clearcoat *= 1. - vPop*.8; material.clearcoatRoughness = mix(material.clearcoatRoughness, .4, vPop);'}`)
         .replace('#include <opaque_fragment>', dome ? `outgoingLight *= mix(1., .55 + .45*smoothstep(0., 1., length(vLoc.xz)), vPop); outgoingLight *= .78 + .22*smoothstep(1., .82, length(vLoc.xz));\n#include <opaque_fragment>` : `
           float fr = pow(1. - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.), 2.4), rl = length(vLoc.xz), rim = smoothstep(.76, .99, rl);
           ${m.userData.metal ? 'diffuseColor.a = .96; outgoingLight *= mix(1., .55, rim); outgoingLight *= .62 + .7*smoothstep(-.9,.9,dot(vLoc.xz, vec2(-.7)));' : `
           vec3 spec = max(outgoingLight - totalDiffuse, 0.) * 1.5; float st = dot(vLoc.xz, vec2(.707));
           float glow = smoothstep(.3, .82, st) * (1. - smoothstep(.84, .99, rl)) * (1. - vPop*.8);
           float shade = (smoothstep(.2, .95, -st) * .16 + rim*.3) * (1. - vPop*.5);
-          float A = ${m.userData.pearl ? '.5' : '.1'} + fr*.16 + vPop*.1; vec3 col = totalDiffuse;
+          float A = ${m.userData.pearl ? '.5' : '.1'} + fr*.16 + vPop*.2; vec3 col = totalDiffuse;
           ${m.userData.pearl ? 'col *= .84 + .3*cos(6.283*(fr*1.1 + rl*.35 + vLoc.x*.16 + vec3(0.,.33,.67)));' : ''}
           vec3 pm = col*A + spec + vec3(.86,.97,1.)*glow*.34; float A2 = clamp(A + shade + max(spec.r, max(spec.g, spec.b))*.8 + glow*.3, 0.02, 1.);
           outgoingLight = pm / A2; diffuseColor.a = A2;`}

@@ -145,11 +145,12 @@
   // ---------- 도구 열고 닫기 ----------
   const view = $('toy-view'), home = $('panel-home'), dock = $('toy-dock');
   const pic = (id, size) => `<img src="img/${id}.webp?v=${VER}" alt="" width="${size}" height="${size}" draggable="false">`;
-  let enginePromise = null;
+  let enginePromise = null, lostN = 0;
   const engine = () => (enginePromise ||= import(`./toys/world.js`).then(({ World }) => {
     const w = new World($('gl-host'), store); world = w; window.fidgetWorld = w;
     w.inset = (W, H) => (matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? { t: 54, b: 8, l: 64, r: actionBox.childElementCount ? 104 : 16 } : { t: actionBox.childElementCount ? 58 : 14, r: 10, l: 10, b: H < 470 ? 70 : 84 });
-    w.onlost = () => { useFlat(active); }; w.setTheme(prefs.theme); return w;
+    // 폰이 그림판을 거둬 가면 두 번까지는 새로 차리고, 그래도 안 되면 사진으로 바꾼다
+    w.onlost = () => { const id = active; world = null; enginePromise = null; w.ro.disconnect(); w.canvas.remove(); try { w.close(); } catch (e) { console.warn(e); } if (id === 'home') return; if (++lostN > 2) { useFlat(id); return; } useFlat(id); setTimeout(() => { if (active === id) { active = ''; show(id); } }, 400); }; w.setTheme(prefs.theme); return w;
   }));
   let ticket = 0;
   async function show(id) {
