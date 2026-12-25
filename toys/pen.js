@@ -1,0 +1,73 @@
+// 네 색 볼펜: 단추를 내리면 딸깍, 다른 단추를 내리면 먼저 것이 탁 튀어 오른다. 종이에 끄적일 수 있다
+import { T, clamp, damp, rand, rbox, lathe, mesh, metal, plastic, wood, WOODS, contact, cyl, canvasTex, Spring } from './kit.js';
+
+const INK = ['#1b2126', '#d12b1f', '#1f55c4', '#17864a'], NOTE = [523.25, 587.33, 659.26, 783.99], ZS = [-.84, -.29, .29, .84], RAD = 1.08;
+const LOOK = {
+  white: { top: () => plastic('#f7f5ee', { roughness: .3, clearcoat: .8, grain: false }), body: () => plastic('#2f7fc2', { roughness: .32, clearcoat: .8, grain: false }), trim: '#d8dee1', table: WOODS.oak },
+  clear: { top: () => new T.MeshPhysicalMaterial({ color: '#dff1f5', roughness: .06, clearcoat: 1, transparent: true, opacity: .5, envMapIntensity: 1.6, depthWrite: false }), body: () => new T.MeshPhysicalMaterial({ color: '#cfeaf0', roughness: .06, clearcoat: 1, transparent: true, opacity: .42, envMapIntensity: 1.6, depthWrite: false }), trim: '#cfd8dc', table: WOODS.walnut },
+  wood: { top: () => wood({ ...WOODS.cherry, scale: 1.2, coat: .6 }), body: () => wood({ ...WOODS.walnut, scale: 1.2, coat: .6 }), trim: '#d8a85a', table: WOODS.maple },
+  gold: { top: () => metal('#23282c', .3), body: () => metal('#dcae56', .22), trim: '#f0cf86', table: WOODS.ebony }
+};
+const SHEET = ['줄 종이', '모눈종이', '빈 종이'];
+
+export default (w) => {
+  const land = w.aspect > 1.15, PW = land ? 5.4 : 5.9, PD = land ? 4.7 : 5.5, FW = land ? 9.4 : 6.6, FD = land ? 5.2 : 8.4, pc = land ? [-1.75, 0] : [0, -1.25], rest = land ? { x: 3, z: 0, r: -Math.PI / 2 } : { x: 0, z: 2.98, r: 0 };
+  let look, on = w.store.get('on', -1), rainbow = false, sheet = w.store.get('sheet', 0) % 3, draw = null, used = new Set(), len = 0, clicks = w.store.get('clicks', 0), flip = 0, wob = 0, hue = 0, ghost = null, dirty = false, full = false, lines = 0;
+  const K = 170, CW = PW * K | 0, CH = PD * K | 0, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const g = cv.getContext('2d'), tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = false; tex.minFilter = T.LinearFilter;
+  const rub = w.foley.rub([[0, 1, 1.3, 1], [0, 2.4, 2, .5]], .15);
+  function blank() { g.globalAlpha = 1; g.fillStyle = '#fbf8ee'; g.fillRect(0, 0, CW, CH); g.lineWidth = 2; g.strokeStyle = sheet ? 'rgba(80,130,160,.26)' : 'rgba(70,120,170,.38)'; const s = sheet ? 58 : 76; g.beginPath(); if (sheet < 2) for (let y = sheet ? s : 130; y < CH; y += s) { g.moveTo(0, y); g.lineTo(CW, y); } if (sheet === 1) for (let x = s; x < CW; x += s) { g.moveTo(x, 0); g.lineTo(x, CH); } g.stroke(); if (!sheet) { g.strokeStyle = 'rgba(214,70,60,.5)'; g.beginPath(); g.moveTo(96, 0); g.lineTo(96, CH); g.stroke(); } g.lineCap = g.lineJoin = 'round'; len = 0; full = false; lines = 0; tex.needsUpdate = true; }
+  blank();
+  // 책상과 공책
+  const deskM = wood({ ...WOODS.oak, scale: .7, coat: .3 }); w.add(mesh(rbox(FW + .3, .24, FD + .3, .1, 3).translate(0, -.13, 0), deskM), contact(FW + 2.6, FD + 2.6, .6, -.24));
+  const pad = new T.Group(); pad.position.set(pc[0], 0, pc[1]); w.add(pad); pad.add(mesh(rbox(PW + .1, .2, PD + .1, .05, 2).translate(0, .1, 0), new T.MeshStandardMaterial({ color: '#e9e2cf', roughness: .95 }))); const paper = mesh(new T.PlaneGeometry(PW, PD, 1, 24).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: .95 }), { cast: false, pos: [0, .206, 0] }); pad.add(paper);
+  const ringM = metal('#c9d1d5', .25); for (let i = 0; i < 13; i++) pad.add(mesh(new T.TorusGeometry(.15, .03, 8, 18).rotateY(Math.PI / 2), ringM, { pos: [(i - 6) * PW / 13.4, .2, -PD / 2 + .02] }));
+  const flyG = new T.PlaneGeometry(PW, PD, 1, 24).rotateX(-Math.PI / 2), flyT = new T.CanvasTexture(document.createElement('canvas')); flyT.image.width = CW >> 1; flyT.image.height = CH >> 1; flyT.colorSpace = T.SRGBColorSpace; const fly = mesh(flyG, new T.MeshStandardMaterial({ map: flyT, roughness: .95, side: T.DoubleSide }), { pos: [0, .21, 0] }); fly.visible = false; pad.add(fly); const flat = flyG.attributes.position.array.slice();
+
+  // 볼펜: 끝이 -x 쪽을 본다
+  const pen = new T.Group(), body = new T.Group(); w.add(pen); pen.add(body); const lx = (pts, seg = 48) => lathe(pts, seg, .05).rotateZ(Math.PI / 2);
+  const low = mesh(lx([[.2, 2.95], [.34, 2.6], [.86, 1.6], [RAD * .96, .9], [RAD, .1], [RAD, -.2]].map(([r, x]) => [r, x])), plastic('#888')), up = mesh(lx([[RAD * .98, -.3], [RAD, -.4], [RAD, -2.6], [.96, -2.85], [.5, -3], [0, -3]]), plastic('#888')), trimM = metal('#d8dee1', .2), ringT = mesh(lx([[RAD * .9, -.17], [RAD * 1.03, -.17], [RAD * 1.03, -.33], [RAD * .9, -.33]]), trimM), clip = mesh(rbox(2.3, .1, .42, .05, 2), trimM); body.add(low, up, ringT, clip); clip.visible = false;
+  const tip = new T.Group(), tipM = metal('#d9b25f', .25), nib = mesh(lathe([[0, .62], [.03, .6], [.1, .3], [.15, .26], [.15, -.3], [0, -.3]], 24).rotateZ(Math.PI / 2), tipM); tip.add(nib); body.add(tip); const dotM = new T.MeshStandardMaterial({ color: '#111', roughness: .4 }), dot = mesh(new T.SphereGeometry(.05, 12, 10), dotM, { pos: [-.62, 0, 0] }); tip.add(dot);
+  // 안쪽 심과 용수철: 투명한 볼펜에서만 보인다
+  const guts = new T.Group(); body.add(guts); const cores = INK.map((c, i) => { const z = ZS[i] * .55, o = new T.Group(); o.add(mesh(cyl(.07, .07, 3.4, 10).rotateZ(Math.PI / 2), plastic(c, { roughness: .3, grain: false }), { recv: false })); class H extends T.Curve { getPoint(t, v = new T.Vector3()) { const q = t * 44; return v.set(-1.5 + t * 1.2, Math.cos(q) * .13, Math.sin(q) * .13); } } o.add(mesh(new T.TubeGeometry(new H(), 120, .02, 5), ringM, { recv: false })); o.position.set(0, .15 * (i % 2 ? 1 : -1), z); guts.add(o); return o; });
+  const btn = INK.map((c, i) => { const an = Math.asin(ZS[i] / (RAD * 1.02)), o = new T.Group(); o.rotation.x = an; const b = mesh(rbox(.92, .3, .34, .11, 3), plastic(c, { roughness: .28, clearcoat: .9, grain: false }), { pos: [0, RAD + .07, 0] }), slot = mesh(rbox(1.75, .05, .2, .02, 1), new T.MeshStandardMaterial({ color: '#12181b', roughness: .9 }), { cast: false, pos: [1.55, RAD - .012, 0] }); o.add(b, slot); body.add(o); return { b, o, s: new Spring(900, 30, i === on ? 1 : 0), t: 0 }; });
+  const nibS = new Spring(700, 26, on >= 0 ? 1 : 0), sh = w.add(contact(6.6, 2.9, .62, .008)); const px = new Spring(260, 26, rest.x), py = new Spring(260, 26, 0), pz = new Spring(260, 26, rest.z), hold = new Spring(460, 40, 0), kick = new Spring(260, 12), roll = new Spring(170, 9);
+  const nibOut = () => on >= 0 || rainbow, tone = (i, v) => w.foley.note(NOTE[i], v, { kind: 'comb', send: .3 });
+  function press(i, p) {
+    const pan = p?.pan || 0, f = p?.force || .6; clicks++; w.store.set('clicks', clicks); if (clicks >= 50) w.store.find('fifty'); w.store.use(1); kick.v -= .8 + f; roll.v += ZS[i] * 1.6;
+    // 두 손가락으로 한꺼번에 내리면 심 넷이 같이 걸린다
+    const now = performance.now(), other = btn.findIndex((b, k) => k !== i && now - b.t < 130); btn[i].t = now;
+    if (other >= 0 && w.pointers.size > 1) { rainbow = true; on = -1; btn.forEach((b) => { b.s.to = .82; b.s.v += 5; }); w.foley.hit('latch', .9, { pan }); [0, 1, 2, 3].forEach((k) => setTimeout(() => tone(k, .4), k * 60)); w.store.toast('심 넷이 한꺼번에 걸렸어요. 무지개 색이에요'); w.store.find('rainbow'); nibS.to = 1; return; }
+    if (rainbow) { rainbow = false; btn.forEach((b) => { b.s.to = 0; b.s.v -= 9; }); w.foley.hit('latch', .7, { pan, pitch: 1.4 }); }
+    if (on === i) { on = -1; btn[i].s.to = 0; btn[i].s.v -= 12; nibS.to = 0; w.foley.hit('latch', .5 + f * .4, { pan, pitch: 1.5 }); w.foley.hit('plastic', .3 + f * .3, { pan, pitch: 1.9, buzz: false }); }
+    else { if (on >= 0) { const b = btn[on]; b.s.to = 0; b.s.v -= 16; w.foley.hit('plastic', .5 + f * .3, { pan, pitch: 1.75, buzz: false }); } on = i; btn[i].s.to = 1; btn[i].s.v += 10; nibS.x *= .3; nibS.to = 1; w.foley.hit('latch', .6 + f * .4, { pan, pitch: 1.05 }); setTimeout(() => { if (w.toy === api) w.foley.hit('tick', .5, { pan, pitch: 1.2 }); }, 26); }
+    w.store.set('on', on);
+  }
+  const v = new T.Vector3(), toPen = (p) => { const q = p.at(RAD); q.x -= pen.position.x; q.z -= pen.position.z; q.applyAxisAngle(v.set(0, 1, 0), -pen.rotation.y); return q; };
+  // 단추가 지나는 길에서 가장 가까운 것
+  const A = new T.Vector3(), B = new T.Vector3(), pick = (p) => { if (draw) return -1; body.updateWorldMatrix(true, true); let b = -1, bd = 40; btn.forEach((q, i) => { const [ax, ay] = w.px(q.o.localToWorld(A.set(.7, RAD + .2, 0))), [bx, by] = w.px(q.o.localToWorld(B.set(2.4, RAD + .2, 0))), l = (bx - ax) ** 2 + (by - ay) ** 2, k = clamp(((p.x - ax) * (bx - ax) + (p.y - ay) * (by - ay)) / l), d = Math.hypot(p.x - ax - (bx - ax) * k, p.y - ay - (by - ay) * k); if (d < bd) { bd = d; b = i; } }); return b; };
+  const spot = (p) => { const q = p.at(.21); return [(q.x - pc[0] + PW / 2) / PW * CW, (q.z - pc[1] + PD / 2) / PD * CH]; }, onPaper = ([x, y]) => x > 4 && y > 26 && x < CW - 4 && y < CH - 4;
+  function line(a, b, wd) { if (rainbow) { hue = (hue + Math.hypot(b[0] - a[0], b[1] - a[1]) * .4) % 360; g.strokeStyle = `hsl(${hue} 85% 46%)`; } else g.strokeStyle = INK[on]; g.globalAlpha = .9; g.lineWidth = wd; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); g.globalAlpha = 1; dirty = true; len += Math.hypot(b[0] - a[0], b[1] - a[1]); if (on >= 0) used.add(on); if (used.size === 4) w.store.find('four'); if (len > 14000 && !full) { full = true; w.store.find('full'); w.store.toast('종이 한 장을 빼곡히 채웠어요'); w.store.use(12); } }
+  const api = {
+    keen: 6, frame: { w: FW, h: 1.5, d: FD, tilt: .36, fov: 22 },
+    skins: [{ id: 'white', name: '학교 앞 문구점', sw: 'linear-gradient(90deg,#2f7fc2 50%,#f7f5ee 50%)' }, { id: 'clear', name: '투명', sw: 'linear-gradient(90deg,#1b2126 8%,#dff1f5 8% 30%,#d12b1f 30% 38%,#dff1f5 38% 60%,#1f55c4 60% 68%,#dff1f5 68%)' }, { id: 'wood', name: '나무', sw: 'linear-gradient(90deg,#452817 50%,#c97b4c 50%)', need: 90 }, { id: 'gold', name: '금빛', sw: 'linear-gradient(90deg,#f0cf86,#b07f2c 50%,#23282c 50%)', need: 300 }],
+    actions: [{ id: 'new', label: '새 장', accent: true, run() { if (flip) return; const c = flyT.image.getContext('2d'); c.drawImage(cv, 0, 0, flyT.image.width, flyT.image.height); flyT.needsUpdate = true; blank(); used.clear(); flip = .001; w.foley.puff(2400, .3, .4, 0, 5200); w.foley.puff(1300, .16, .5, .2, 3400); w.store.use(2); } }, { id: 'sheet', label: () => SHEET[sheet], run() { sheet = (sheet + 1) % 3; w.store.set('sheet', sheet); api.actions[0].run(); } }],
+    setSkin(k) { look = LOOK[k]; low.material.dispose(); up.material.dispose(); low.material = look.body(); up.material = look.top(); guts.visible = k === 'clear'; trimM.color.set(look.trim); const t = deskM.userData.wood; t.wa.value.set(look.table.a); t.wb.value.set(look.table.b); w.foley.hit('plastic', .4, { pitch: 1.4 }); },
+    hint: land ? [[3 + ZS[1], 1.2, 1.9]] : [[1.5, 1.2, 2.98 + ZS[1]]],
+    down(p) { const i = pick(p); if (i >= 0) { p.b = i; press(i, p); return; } const s = spot(p); if (!onPaper(s) || draw || flip) { const q = toPen(p); if (Math.abs(q.x) < 3 && Math.abs(q.z) < 1.3) { roll.v += 3 * p.force; kick.v += rand(-1, 1); w.foley.hit('plastic', .4, { pan: p.pan, pitch: 1.1 }); } return; } draw = p; p.s = s; p.wd = 6; if (nibOut()) { line(s, [s[0] + .1, s[1]], 7); w.foley.hit('tick', .3, { pan: p.pan, pitch: .7 }); } else { w.foley.hit('felt', .4, { pan: p.pan, pitch: 1.6 }); if (!api.told) { api.told = 1; w.store.toast('볼펜 단추를 먼저 눌러 심을 꺼내요'); } } lines++; },
+    move(p) { if (p.b !== undefined) { const i = pick(p); if (i >= 0 && i !== p.b) { p.b = i; press(i, p); } return; } if (p !== draw) return; const s = spot(p); if (nibOut()) { const L = w.canvas.getBoundingClientRect(), pts = p.path.splice(0); let from = p.s; for (const [x, y] of pts.length ? pts : [[p.x, p.y]]) { const q = w.at(x, y, .21, v), e = [clamp((q.x - pc[0] + PW / 2) / PW * CW, 3, CW - 3), clamp((q.z - pc[1] + PD / 2) / PD * CH, 24, CH - 3)], d = Math.hypot(e[0] - from[0], e[1] - from[1]); if (d < 1.5) continue; p.wd += (clamp(8.6 - p.speed / 260, 4.4, 8.6) - p.wd) * .25; line(from, e, p.wd); from = e; } p.s = from; if (Math.random() < p.speed / 26000) w.store.use(.5); } else p.s = s; },
+    up(p) { if (p === draw) { draw = null; if (p.dist > 40) w.store.use(1); } },
+    shake(s) { roll.v += rand(-9, 9) * s; if (on >= 0) press(on); },
+    key(e, d) { const k = +e.key - 1; if (d && k >= 0 && k < 4) press(k); },
+    update(dt) {
+      let busy = false; btn.forEach((b, i) => { b.s.step(dt); b.b.position.x = 1.05 + (1 - b.s.x) * .98; cores[i].position.x = -(1 - (1 - b.s.x)) * .5; busy ||= !b.s.still; }); nibS.step(dt); tip.position.x = -2.62 + (1 - nibS.x) * .72; dotM.color.set(rainbow ? '#c23bd6' : on >= 0 ? INK[on] : '#555'); if (nibS.x < .1 && !nibOut()) dot.visible = false; else dot.visible = true;
+      hold.to = draw ? 1 : 0; hold.step(dt); if (draw) { const q = w.at(draw.x, draw.y, .21, v); px.to = q.x; pz.to = q.z; py.to = .2; } else { px.to = rest.x; pz.to = rest.z; py.to = 0; } px.k = pz.k = draw ? 900 : 420; px.c = pz.c = draw ? 58 : 38; px.step(dt); pz.step(dt); py.step(dt); kick.step(dt); roll.step(dt);
+      // 쥐었을 때: 작아지면서 심 끝이 손끝에 온다
+      const h = clamp(hold.x), s = 1 - h * .52, len0 = 3.24 * s, yaw = rest.r * (1 - h) + h * -.72, tilt = h * .62; pen.scale.setScalar(s); pen.rotation.set(0, yaw, tilt, 'YZX'); const cx = Math.cos(yaw) * Math.cos(tilt) * len0 * h, cz = -Math.sin(yaw) * Math.cos(tilt) * len0 * h; pen.position.set(px.x + cx, RAD * (1 - h) + .22 * h + Math.sin(tilt) * len0 + Math.sin(h * Math.PI) * .3, pz.x + cz); body.rotation.x = roll.x * .12 * (1 - h); body.position.x = kick.x * .05; sh.position.set(pen.position.x, .012 + h * .2, pen.position.z); sh.rotation.y = yaw; sh.material.opacity = .62 - h * .35; sh.scale.set(s, 1, s);
+      rub.set(draw && nibOut() ? clamp(draw.speed / 1400) * .11 : 0, 1700 + (draw ? clamp(draw.speed / 1600) * 1500 : 0), draw?.pan || 0); if (dirty) { dirty = false; tex.needsUpdate = true; }
+      if (flip) { flip += dt / .55; const k = clamp(flip), P = flyG.attributes.position; fly.visible = k < 1; for (let i = 0; i < P.count; i++) { const z = flat[i * 3 + 2] + PD / 2, an = clamp(k * 1.7 - z / PD * .5) * 2.9; P.setXYZ(i, flat[i * 3], Math.sin(an) * z * .8, Math.cos(an) * z - PD / 2); } P.needsUpdate = true; flyG.computeVertexNormals(); if (k >= 1) flip = 0; busy = true; }
+      return busy || !!draw || !(hold.still && px.still && pz.still && kick.still && roll.still && nibS.still);
+    },
+    dispose() { rub.stop(); tex.dispose(); flyT.dispose(); }, peek: () => ({ on, rainbow, len, clicks, used: used.size, px: btn.map((b, i) => { body.updateWorldMatrix(true, true); return w.px(b.b.getWorldPosition(new T.Vector3())); }) })
+  };
+  return api;
+};

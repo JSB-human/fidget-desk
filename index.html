@@ -7,19 +7,19 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>손끝 작업실 | 만지고 듣는 22가지 피젯</title>
-  <meta name="description" content="뽁뽁이, 키캡, 금고, 슬라임부터 비누 깎기, 구슬 길, 싱잉볼까지. 화면 속 물건 22가지를 진짜처럼 누르고 돌리고 주무르는 무료 피젯입니다. 설치 없이 바로 만져 보세요." />
+  <title>손끝 작업실 | 만지고 듣는 25가지 피젯</title>
+  <meta name="description" content="뽁뽁이, 키캡, 금고, 슬라임부터 비누 깎기, 구슬 길, 싱잉볼까지. 화면 속 물건 25가지를 진짜처럼 누르고 돌리고 주무르는 무료 피젯입니다. 설치 없이 바로 만져 보세요." />
   <link rel="canonical" href="https://fidget.jsbean.art/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://fidget.jsbean.art/" />
-  <meta property="og:title" content="손끝 작업실: 만지고 듣는 22가지 피젯" />
+  <meta property="og:title" content="손끝 작업실: 만지고 듣는 25가지 피젯" />
   <meta property="og:description" content="누르면 터지고, 돌리면 돌고, 주무르면 늘어납니다. 서랍을 열고 아무거나 만져 보세요." />
   <meta property="og:image" content="https://fidget.jsbean.art/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"손끝 작업실","url":"https://fidget.jsbean.art/","image":"https://fidget.jsbean.art/og.jpg","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body data-theme="day">
   <div class="app-shell">
@@ -36,6 +36,10 @@
         <button type="button" class="icon-btn pill" id="btn-mixer" aria-label="소리와 조명 고르기" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" /></svg>
           <span>소리·조명</span>
+        </button>
+        <button type="button" class="icon-btn pill" id="btn-note" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M4 7.500h4M4 12h4M4 16.500h4M12 8.500h4M12 12.500h4"/></svg>
+          <span id="note-count">0/3</span>
         </button>
         <button type="button" class="icon-btn" id="btn-sound" aria-label="소리" aria-pressed="true">
           <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /></svg>
@@ -57,9 +61,11 @@
           <p>이어폰을 끼면 소리가 더 가깝게 들립니다.</p>
         </div>
 
+        <button type="button" class="daily" id="home-daily" hidden></button>
+
         <div class="tray">
           <div class="tray-grid" id="home-toy-grid"></div>
-          <p class="tray-label"><span id="home-visited-badge">0 / 22 만져 봤어요</span></p>
+          <p class="tray-label"><button type="button" id="home-visited-badge" aria-haspopup="dialog">도구 25가지</button></p>
         </div>
 
         <div class="home-actions">
@@ -85,7 +91,7 @@
           <p>뽁뽁이, 비누 깎기, 큐브처럼 바로 반응하는 도구가 좋습니다. 세게 튕기면 오래 돌고, 살살 누르면 소리도 작아집니다.</p>
           <h3>잠이 안 온다면</h3>
           <p>‘잠들기 10분’을 누르면 조명과 배경음, 오르골이 한 번에 켜집니다.</p>
-          <p><a href="guide/">22가지 도구 사용법 보기</a></p>
+          <p><a href="guide/">25가지 도구 사용법 보기</a></p>
           <ul class="note-links"><li><a href="guide/hidden/">장난감마다 숨은 놀이</a></li><li><a href="guide/quiet/">소리 없이 손 움직이기</a></li><li><a href="guide/sounds/">소리 좋은 장난감 고르기</a></li></ul>
           <aside class="ad" data-ad hidden aria-label="광고"></aside>
         </section>
@@ -158,8 +164,18 @@
     </div>
   </div>
 
+  <div class="sheet-backdrop" id="note-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="note-title">
+      <span class="grab" aria-hidden="true"></span>
+      <div class="sheet-head"><h3 id="note-title">발견 수첩</h3><button type="button" class="btn small" id="note-close">닫기</button></div>
+      <div class="note-list" id="note-list"></div>
+      <button type="button" class="btn note-all" id="note-all">수첩 전체 보기</button>
+    </div>
+  </div>
+
   <script src="sound.js?v=21"></script>
-  <script src="app.js?v=23"></script>
+  <script src="notes.js?v=24"></script>
+  <script src="app.js?v=24"></script>
   <script src="ads.js?v=2" defer></script>
 </body>
 </html>

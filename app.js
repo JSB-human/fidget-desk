@@ -9,13 +9,13 @@
   // 서랍에 든 물건. wide: 두 칸짜리, fresh: 처음 열 때까지 '새로' 표시
   const GROUPS = [['hand', '손장난'], ['move', '움직임'], ['sound', '소리'], ['calm', '바라보기']];
   const TOYS = [
-    ['bubble', '뽁뽁이', 'hand'], ['keys', '키캡', 'hand', 'wide'], ['soap', '비누 깎기', 'hand', 'fresh'], ['slime', '슬라임', 'hand'], ['zip', '지퍼', 'hand', 'fresh'], ['cube', '큐브', 'hand', 'fresh'], ['switches', '스위치', 'hand'], ['safe', '금고', 'hand'],
-    ['spinner', '스피너', 'move'], ['marble', '구슬 길', 'move', 'wide', 'fresh'], ['windup', '태엽', 'move', 'fresh'], ['dice', '주사위', 'move'], ['cradle', '진자', 'move'],
-    ['bowl', '싱잉볼', 'sound', 'fresh'], ['kalimba', '칼림바', 'sound'], ['musicbox', '오르골', 'sound'],
-    ['garden', '화분', 'calm', 'fresh'], ['magnet', '자석', 'calm', 'fresh'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
+    ['bubble', '뽁뽁이', 'hand'], ['keys', '키캡', 'hand', 'wide'], ['pen', '볼펜', 'hand', 'fresh'], ['soap', '비누 깎기', 'hand'], ['slime', '슬라임', 'hand'], ['zip', '지퍼', 'hand'], ['cube', '큐브', 'hand'], ['switches', '스위치', 'hand'], ['safe', '금고', 'hand'],
+    ['blocks', '나무 블록', 'move', 'fresh'], ['spinner', '스피너', 'move'], ['marble', '구슬 길', 'move', 'wide'], ['windup', '태엽', 'move'], ['dice', '주사위', 'move'], ['cradle', '진자', 'move'],
+    ['bowl', '싱잉볼', 'sound'], ['kalimba', '칼림바', 'sound'], ['musicbox', '오르골', 'sound'],
+    ['snow', '스노볼', 'calm', 'fresh'], ['garden', '화분', 'calm'], ['magnet', '자석', 'calm'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
   ].map(([id, name, group, ...o]) => ({ id, name, group, wide: o.includes('wide'), fresh: o.includes('fresh') }));
   const NAME = Object.fromEntries(TOYS.map((t) => [t.id, t.name]));
-  const VER = '23';
+  const VER = '24';
 
   let active = 'home';
   // ---------- 알림과 만진 횟수 ----------
@@ -58,7 +58,7 @@
 
   // ---------- 뒤로 가기: 열린 창 닫기 → 첫 화면 → 나가기 ----------
   // 화면 깊이만큼 기록을 쌓아 둔다. 첫 화면 0, 장난감 1, 그 위에 창이 열리면 하나 더
-  const SHEETS = ['mixer-backdrop', 'drawer-backdrop'], sheetOpen = () => SHEETS.some((id) => !$(id).hidden);
+  const SHEETS = ['mixer-backdrop', 'drawer-backdrop', 'note-backdrop'], sheetOpen = () => SHEETS.some((id) => !$(id).hidden);
   let deep = history.state?.d || 0, going = false;
   function track() {
     if (going) return; const want = (active === 'home' ? 0 : 1) + (sheetOpen() ? 1 : 0), url = active === 'home' ? location.pathname : `#${active}`;
@@ -120,20 +120,53 @@
 
   // ---------- 도구별로 남는 것: 고른 재질, 만진 양, 모은 것 ----------
   const SAVE_KEY = 'fidget_toys_v1';
-  const save = { use: {}, skin: {}, data: {}, open: {}, ...load(SAVE_KEY, {}) };
+  const save = { use: {}, skin: {}, data: {}, open: {}, did: {}, note: {}, worn: {}, daily: {}, ...load(SAVE_KEY, {}) };
   let saveTimer = 0; const saveSoon = () => { if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = 0; keep(SAVE_KEY, save); keep(COUNT_KEY, String(taps)); }, 700); };
   window.addEventListener('pagehide', () => { keep(SAVE_KEY, save); keep(COUNT_KEY, String(taps)); });
     const store = {
-    touch() { taps++; showTaps(); saveSoon(); hideFinger(); },
+    touch() { taps++; showTaps(); saveSoon(); hideFinger(); const n = performance.now(); beats.push(n); while (n - beats[0] > 5000) beats.shift(); checkNotes(); },
+    // 수첩에 적을 일이 일어났다고 알린다
+    find(k) { const o = (save.did[active] ||= {}); o[k] = (o[k] || 0) + 1; saveSoon(); checkNotes(); },
     // 만진 만큼 쌓이고, 다 차면 잠긴 재질이 열린다
     use(n = 1) { const id = active, before = save.use[id] || 0, now = save.use[id] = before + n; saveSoon(); for (const s of toy?.skins || []) if (s.need && before < s.need && now >= s.need) unlock(s); ring(); },
     used: () => save.use[active] || 0,
     get: (k, d) => save.data[active]?.[k] ?? d,
-    set(k, v) { (save.data[active] ||= {})[k] = v; saveSoon(); },
+    set(k, v) { (save.data[active] ||= {})[k] = v; saveSoon(); checkNotes(); },
     mem(v) { if (v) keep('fidget_draw_v1', v); else return load('fidget_draw_v1', null); },
-    toast, sync: () => syncActions()
+    toast(msg) { toast(msg); said = msg; checkNotes(); }, sync: () => syncActions()
   };
-  const isOpen = (s) => !s.need || (save.use[active] || 0) >= s.need;
+  const isOpen = (s) => !s.need || (save.use[active] || 0) >= s.need || full(active);
+
+  // ---------- 발견 수첩: 도구마다 세 가지. 셋을 다 찾으면 잠긴 재질이 바로 열린다 ----------
+  const NOTES = window.FIDGET_NOTES || {}, beats = []; let said = '', noteSoon = 0;
+  const found = (id) => save.note[id] || 0, countNotes = (id) => [1, 2, 4].filter((b) => found(id) & b).length, full = (id) => !!NOTES[id] && found(id) === 7;
+  const allNotes = () => TOYS.reduce((n, t) => n + countNotes(t.id), 0), today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  function look(id) { const did = save.did[id] || {}, e = { say: id === active ? said : '', did: (k) => did[k] || 0, burst: id === active ? beats.length : 0, skins: (save.worn[id] || []).length }; let bits = found(id); (NOTES[id] || []).forEach((q, i) => { try { if (q[2](save.data[id] || {}, e)) bits |= 1 << i; } catch (_) {} }); return bits; }
+  // 도구가 띄운 글을 먼저 읽을 수 있게 한 박자 쉬고 알린다
+  function checkNotes() { if (noteSoon || active === 'home' || full(active)) return; const id = active; noteSoon = setTimeout(() => { noteSoon = 0; if (id !== active) return; const old = found(id), now = look(id); if (now === old) return; save.note[id] = now; saveSoon(); noteMark(); const i = [0, 1, 2].find((k) => now & (1 << k) && !(old & (1 << k))); setTimeout(() => celebrate(id, i), toastUp() ? 1500 : 150); }, 220); }
+  const toastUp = () => $('toast-banner').classList.contains('is-visible');
+  function celebrate(id, i) {
+    const d = save.daily, mine = d.day === today() && d.toy === id && d.i === i; if (mine && !d.done) { d.done = 1; d.days = (d.days || 0) + 1; saveSoon(); }
+    if (id !== active) return; toast(full(id) ? `${NAME[id]} 세 가지를 다 찾았어요. 재질이 모두 열렸어요` : `${mine ? '오늘의 놀이' : '수첩에 적었어요'}: ${NOTES[id][i][0]}`); [0, 90, 200].forEach((t, k) => setTimeout(() => sound.playKalimba([784, 1046.5, 1568][k], true, (k - 1) * .3), t)); sound.vibrate([10, 50, 14]); if (full(id)) ring(); const b = $('btn-note'); b.classList.remove('is-new'); void b.offsetWidth; b.classList.add('is-new');
+  }
+  function noteMark() { const id = active, n = countNotes(id); $('btn-note').hidden = id === 'home' || !NOTES[id]; $('note-count').textContent = `${n}/3`; $('btn-note').setAttribute('aria-label', `발견 수첩, ${NAME[id] || ''} ${n}개 찾음`); all('.cell').forEach((c) => { c.classList.toggle('is-full', full(c.dataset.target)); }); }
+  let noteTab = 0;
+  function drawNotes(one) {
+    const box = $('note-list'), row = (id) => `<section class="note-toy${full(id) ? ' is-full' : ''}"><button type="button" class="note-head" data-go="${id}">${pic(id, 56)}<strong>${NAME[id]}</strong><span>${countNotes(id)}/3</span></button><ul>${NOTES[id].map((q, i) => { const on = found(id) & (1 << i); return `<li class="${on ? 'is-on' : ''}"><i aria-hidden="true"></i><div><strong>${q[0]}</strong><span>${q[1]}</span></div></li>`; }).join('')}</ul></section>`;
+    noteTab = one ? 1 : 0; $('note-title').textContent = one ? `${NAME[active]} 수첩` : `발견 수첩 ${allNotes()} / ${TOYS.length * 3}`; $('note-all').hidden = !one;
+    box.innerHTML = one ? row(active) + `<p class="note-tip">${full(active) ? '다 찾았어요. 재질이 모두 열려 있어요.' : '셋을 다 찾으면 잠긴 재질이 바로 열려요.'}</p>` : [...TOYS].sort((a, b) => !!save.open[b.id] - !!save.open[a.id]).map((t) => (save.open[t.id] ? row(t.id) : `<section class="note-toy is-new"><button type="button" class="note-head" data-go="${t.id}">${pic(t.id, 56)}<strong>${t.name}</strong><span>아직 안 열어 봤어요</span></button></section>`)).join('');
+    all('[data-go]', box).forEach((b) => { b.onclick = () => { const id = b.dataset.go; $('note-backdrop').hidden = true; if (id === active) { track(); sound.playUiTap(); } else show(id); }; }); $('note-backdrop').firstElementChild.scrollTop = 0;
+  }
+  $('btn-note').onclick = () => { drawNotes(true); openSheet('note-backdrop', true); };
+  $('home-visited-badge').onclick = () => { drawNotes(false); openSheet('note-backdrop', true); };
+  $('note-all').onclick = () => { drawNotes(false); sound.playUiTap(); };
+  $('note-close').onclick = () => openSheet('note-backdrop', false);
+  // 오늘의 놀이: 아직 못 찾은 것 가운데 하루에 하나. 처음 온 사람에게는 보이지 않는다
+  function drawDaily() {
+    const box = $('home-daily'), d = save.daily; if (!Object.keys(save.open).length) { box.hidden = true; return; }
+    if (d.day !== today()) { const pool = TOYS.flatMap((t) => (NOTES[t.id] || []).map((_, i) => [t.id, i]).filter(([id, i]) => !(found(id) & (1 << i)))), easy = pool.filter((q) => q[1] < 2), from = easy.length ? easy : pool, q = from[Math.random() * from.length | 0]; Object.assign(d, { day: today(), toy: q?.[0] || '', i: q?.[1] ?? 0, done: 0 }); saveSoon(); }
+    box.hidden = !d.toy; if (!d.toy) return; const q = NOTES[d.toy][d.i]; box.classList.toggle('is-done', !!d.done); box.innerHTML = `${pic(d.toy, 72)}<span><small>${d.done ? `오늘의 놀이를 마쳤어요. 지금까지 ${d.days}일` : '오늘의 놀이'}</small><strong>${NAME[d.toy]}: ${q[0]}</strong><em>${d.done ? '내일 새 놀이가 나와요' : q[1]}</em></span>`; box.onclick = () => show(d.toy);
+  }
 
   // ---------- 재질 고르기 ----------
   const skinBox = $('toy-skins'), actionBox = $('toy-actions');
@@ -150,13 +183,13 @@
     if (!toy?.skins) return; const used = save.use[active] || 0;
     toy.skins.forEach((s, i) => { const b = skinBox.children[i]; if (!b) return; const open = isOpen(s), prev = Math.max(0, ...toy.skins.slice(0, i).map((q) => q.need || 0)); b.classList.toggle('is-locked', !open); b.style.setProperty('--p', open ? 1 : Math.max(0, Math.min(1, (used - prev) / (s.need - prev))).toFixed(3)); b.setAttribute('aria-label', open ? s.name : `${s.name}, 아직 잠겨 있음`); });
   }
-  function chooseSkin(id) { save.skin[active] = id; saveSoon(); toy.setSkin?.(id); all('.skin', skinBox).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.skin === id))); world?.wake(); }
+  function chooseSkin(id) { save.skin[active] = id; const wn = (save.worn[active] ||= []); if (!wn.includes(id)) wn.push(id); checkNotes(); saveSoon(); toy.setSkin?.(id); all('.skin', skinBox).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.skin === id))); world?.wake(); }
   function unlock(s) {
     ring(); const b = skinBox.querySelector(`[data-skin="${s.id}"]`); b?.classList.add('just-open'); setTimeout(() => b?.classList.remove('just-open'), 1600);
     toast(`새로 열렸어요: ${s.name}`); [0, 110, 230].forEach((d, i) => setTimeout(() => sound.playKalimba([659.3, 880, 1318.5][i], true, (i - 1) * .3), d)); sound.vibrate([12, 60, 18]);
   }
   function syncActions() {
-    actionBox.replaceChildren(...(toy?.actions || []).filter((a) => !a.when || a.when()).map((a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (a.accent ? ' accent' : ''); b.textContent = typeof a.label === 'function' ? a.label() : a.label; b.dataset.act = a.id; if (a.on) b.setAttribute('aria-pressed', String(!!a.on())); b.onclick = () => { sound.ensureContext(); if (world) world.touched = performance.now(); a.run(); world?.wake(); if (a.on) b.setAttribute('aria-pressed', String(!!a.on())); if (typeof a.label === 'function') b.textContent = a.label(); }; return b; }));
+    actionBox.replaceChildren(...(toy?.actions || []).filter((a) => !a.when || a.when()).map((a) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (a.accent ? ' accent' : ''); b.textContent = typeof a.label === 'function' ? a.label() : a.label; b.dataset.act = a.id; if (a.on) b.setAttribute('aria-pressed', String(!!a.on())); b.onclick = () => { sound.ensureContext(); if (world) world.touched = performance.now(); store.find(a.id); a.run(); world?.wake(); if (a.on) b.setAttribute('aria-pressed', String(!!a.on())); if (typeof a.label === 'function') b.textContent = a.label(); }; return b; }));
   }
 
   // ---------- 처음 여는 도구: 손끝 그림이 한 번 시범을 보인다 ----------
@@ -191,7 +224,7 @@
     hideFinger(); toy = null; document.body.dataset.theme = prefs.theme; const atHome = id === 'home'; $('btn-all-toys').setAttribute('aria-label', atHome ? '도구 서랍 열기' : '첫 화면으로');
     document.body.classList.toggle('in-toy', !atHome); home.hidden = !atHome; view.hidden = atHome;
     $('brand-title').textContent = $('toy-name').textContent = atHome ? '손끝 작업실' : NAME[id]; actionBox.replaceChildren(); skinBox.replaceChildren(); track();
-    if (atHome) { wait.hidden = true; world?.close(); flatOff(); return; }
+    said = ''; beats.length = 0; noteMark(); if (atHome) { drawDaily(); visited(); wait.hidden = true; world?.close(); flatOff(); return; }
     save.open[id] = 1; saveSoon(); visited(); view.classList.add('is-loading'); wait.src = `img/${id}.webp?v=${VER}`; wait.hidden = false; world?.close(); flatOff();
     try {
       if (window.__noGL) throw new Error('no webgl');
@@ -203,7 +236,7 @@
   }
 
   // 3D를 못 그리는 기기: 물건 사진이 눌리고 소리가 난다
-  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood', soap: 'leaf', cube: 'plastic', zip: 'tick', magnet: 'chrome', marble: 'glass', windup: 'latch', bowl: 'note', garden: 'drop' };
+  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood', soap: 'leaf', cube: 'plastic', zip: 'tick', magnet: 'chrome', marble: 'glass', windup: 'latch', bowl: 'note', garden: 'drop', snow: 'glass', blocks: 'wood', pen: 'latch' };
   let flat3d = null;
   function flatOff() { flat3d?.remove(); flat3d = null; view.classList.remove('is-flat'); }
   async function useFlat(id) {
@@ -226,8 +259,9 @@
   row.addEventListener('scroll', edge, { passive: true }); new ResizeObserver(edge).observe(row);
   row.addEventListener('wheel', (e) => { if (row.scrollWidth > row.clientWidth && !e.deltaX) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   function centerDock(b, smooth) { const r = row.getBoundingClientRect(), q = b.getBoundingClientRect(); row.scrollTo({ left: row.scrollLeft + q.left - r.left - (r.width - q.width) / 2, top: row.scrollTop + q.top - r.top - (r.height - q.height) / 2, behavior: smooth ? 'smooth' : 'auto' }); }
-  function visited() { const n = TOYS.filter((t) => save.open[t.id]).length; $('home-visited-badge').textContent = `${n} / ${TOYS.length} 만져 봤어요`; all('.cell').forEach((c) => c.classList.toggle('is-visited', !!save.open[c.dataset.target])); }
-  visited();
+  function visited() { const n = TOYS.filter((t) => save.open[t.id]).length; $('home-visited-badge').textContent = n ? `발견 수첩 ${allNotes()} / ${TOYS.length * 3}` : `도구 ${TOYS.length}가지`; all('.cell').forEach((c) => c.classList.toggle('is-visited', !!save.open[c.dataset.target])); }
+  // 예전부터 쓰던 사람은 그동안 한 일을 조용히 옮겨 적는다
+  for (const t of TOYS) if (save.open[t.id]) save.note[t.id] = look(t.id); visited(); noteMark(); drawDaily();
   const random = () => { const fresh = TOYS.filter((t) => t.id !== active && !save.open[t.id]), pool = fresh.length ? fresh : TOYS.filter((t) => t.id !== active); $('drawer-backdrop').hidden = true; show(pool[Math.random() * pool.length | 0].id); };
   $('home-random').onclick = $('drawer-random').onclick = random;
   $('btn-all-toys').onclick = () => (active === 'home' ? openDrawer() : show('home'));

@@ -1,11 +1,12 @@
-const CACHE_NAME = 'fidget-desk-v23';
+const CACHE_NAME = 'fidget-desk-v24';
 const TOYS = ['bubble', 'keys', 'switches', 'safe', 'spinner', 'slime', 'cradle', 'dice', 'sand', 'pond', 'ink', 'kalimba', 'musicbox', 'fire',
-  'soap', 'cube', 'zip', 'magnet', 'marble', 'windup', 'bowl', 'garden'];
+  'soap', 'cube', 'zip', 'magnet', 'marble', 'windup', 'bowl', 'garden', 'snow', 'blocks', 'pen'];
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './sound.js',
+  './notes.js',
   './app.js',
   './manifest.json',
   './icon.svg'
@@ -19,9 +20,9 @@ const HEAVY = [
   './toys/world.js',
   './toys/foley.js',
   ...TOYS.map((id) => `./toys/${id}.js`),
-  ...TOYS.map((id) => `./img/${id}.webp?v=23`),
-  './img/keys-wide.webp?v=23',
-  './img/marble-wide.webp?v=23',
+  ...TOYS.map((id) => `./img/${id}.webp?v=24`),
+  './img/keys-wide.webp?v=24',
+  './img/marble-wide.webp?v=24',
   ...['pond', 'keys', 'fire', 'musicbox'].map((id) => `./img/mood-${id}.webp`)
 ];
 
