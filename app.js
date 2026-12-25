@@ -21,7 +21,7 @@
   // ---------- 알림과 만진 횟수 ----------
   const COUNT_KEY = 'fidget_desk_count_v1';
   let taps = parseInt(load(COUNT_KEY, 0), 10) || 0, toastTimer = 0;
-  const showTaps = () => { $('tap-count').textContent = taps.toLocaleString('ko-KR'); };
+  const showTaps = () => { $('tap-count').textContent = taps ? taps.toLocaleString('ko-KR') + '번 만짐' : '톡 만져 보세요'; };
   showTaps();
   function toast(msg) { const t = $('toast-banner'); t.textContent = msg; t.classList.add('is-visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-visible'), 2200); }
 

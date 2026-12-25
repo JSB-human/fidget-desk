@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fidget-desk-v24';
+const CACHE_NAME = 'fidget-desk-v25';
 const TOYS = ['bubble', 'keys', 'switches', 'safe', 'spinner', 'slime', 'cradle', 'dice', 'sand', 'pond', 'ink', 'kalimba', 'musicbox', 'fire',
   'soap', 'cube', 'zip', 'magnet', 'marble', 'windup', 'bowl', 'garden', 'snow', 'blocks', 'pen'];
 const ASSETS = [
