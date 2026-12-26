@@ -9,13 +9,13 @@
   // 서랍에 든 물건. wide: 두 칸짜리, fresh: 처음 열 때까지 '새로' 표시
   const GROUPS = [['hand', '손장난'], ['move', '움직임'], ['sound', '소리'], ['calm', '바라보기']];
   const TOYS = [
-    ['bubble', '뽁뽁이', 'hand'], ['keys', '키캡', 'hand', 'wide'], ['pen', '볼펜', 'hand', 'fresh'], ['soap', '비누 깎기', 'hand'], ['slime', '슬라임', 'hand'], ['zip', '지퍼', 'hand'], ['cube', '큐브', 'hand'], ['switches', '스위치', 'hand'], ['safe', '금고', 'hand'],
-    ['blocks', '나무 블록', 'move', 'fresh'], ['spinner', '스피너', 'move'], ['marble', '구슬 길', 'move', 'wide'], ['windup', '태엽', 'move'], ['dice', '주사위', 'move'], ['cradle', '진자', 'move'],
-    ['bowl', '싱잉볼', 'sound'], ['kalimba', '칼림바', 'sound'], ['musicbox', '오르골', 'sound'],
-    ['snow', '스노볼', 'calm', 'fresh'], ['garden', '화분', 'calm'], ['magnet', '자석', 'calm'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
+    ['bubble', '뽁뽁이', 'hand'], ['keys', '키캡', 'hand', 'wide'], ['pins', '핀 그림판', 'hand', 'fresh'], ['pen', '볼펜', 'hand'], ['soap', '비누 깎기', 'hand'], ['slime', '슬라임', 'hand'], ['zip', '지퍼', 'hand'], ['cube', '큐브', 'hand'], ['switches', '스위치', 'hand'], ['safe', '금고', 'hand'],
+    ['blocks', '나무 블록', 'move'], ['spinner', '스피너', 'move'], ['marble', '구슬 길', 'move', 'wide'], ['windup', '태엽', 'move'], ['dice', '주사위', 'move'], ['cradle', '진자', 'move'],
+    ['chime', '풍경', 'sound', 'fresh'], ['bowl', '싱잉볼', 'sound'], ['kalimba', '칼림바', 'sound'], ['musicbox', '오르골', 'sound'],
+    ['mist', '김 서린 창', 'calm', 'fresh'], ['snow', '스노볼', 'calm'], ['garden', '화분', 'calm'], ['magnet', '자석', 'calm'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
   ].map(([id, name, group, ...o]) => ({ id, name, group, wide: o.includes('wide'), fresh: o.includes('fresh') }));
   const NAME = Object.fromEntries(TOYS.map((t) => [t.id, t.name]));
-  const VER = '24';
+  const VER = '25';
 
   let active = 'home';
   // ---------- 알림과 만진 횟수 ----------
@@ -236,7 +236,7 @@
   }
 
   // 3D를 못 그리는 기기: 물건 사진이 눌리고 소리가 난다
-  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood', soap: 'leaf', cube: 'plastic', zip: 'tick', magnet: 'chrome', marble: 'glass', windup: 'latch', bowl: 'note', garden: 'drop', snow: 'glass', blocks: 'wood', pen: 'latch' };
+  const FLAT = { bubble: 'pop', keys: 'thock', switches: 'latch', safe: 'iron', spinner: 'tick', sand: 'leaf', pond: 'drop', kalimba: 'note', cradle: 'chrome', slime: 'rubber', ink: 'leaf', dice: 'wood', musicbox: 'note', fire: 'wood', soap: 'leaf', cube: 'plastic', zip: 'tick', magnet: 'chrome', marble: 'glass', windup: 'latch', bowl: 'note', garden: 'drop', snow: 'glass', blocks: 'wood', pen: 'latch', pins: 'tick', chime: 'note', mist: 'drop' };
   let flat3d = null;
   function flatOff() { flat3d?.remove(); flat3d = null; view.classList.remove('is-flat'); }
   async function useFlat(id) {
