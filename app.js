@@ -15,7 +15,7 @@
     ['mist', '김 서린 창', 'calm', 'fresh'], ['snow', '스노볼', 'calm'], ['garden', '화분', 'calm'], ['magnet', '자석', 'calm'], ['sand', '모래', 'calm'], ['pond', '연못', 'calm'], ['ink', '먹물', 'calm'], ['fire', '불멍', 'calm']
   ].map(([id, name, group, ...o]) => ({ id, name, group, wide: o.includes('wide'), fresh: o.includes('fresh') }));
   const NAME = Object.fromEntries(TOYS.map((t) => [t.id, t.name]));
-  const VER = '25';
+  const VER = '27';
 
   let active = 'home';
   // ---------- 알림과 만진 횟수 ----------
@@ -120,7 +120,7 @@
 
   // ---------- 도구별로 남는 것: 고른 재질, 만진 양, 모은 것 ----------
   const SAVE_KEY = 'fidget_toys_v1';
-  const save = { use: {}, skin: {}, data: {}, open: {}, did: {}, note: {}, worn: {}, daily: {}, ...load(SAVE_KEY, {}) };
+  const save = { stars: {}, recent: [], use: {}, skin: {}, data: {}, open: {}, did: {}, note: {}, worn: {}, daily: {}, ...load(SAVE_KEY, {}) };
   let saveTimer = 0; const saveSoon = () => { if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = 0; keep(SAVE_KEY, save); keep(COUNT_KEY, String(taps)); }, 700); };
   window.addEventListener('pagehide', () => { keep(SAVE_KEY, save); keep(COUNT_KEY, String(taps)); });
     const store = {
@@ -219,19 +219,22 @@
   for (const k of ['gesturestart', 'dblclick']) document.addEventListener(k, (e) => e.preventDefault()); // 두 손가락으로 만질 때 화면이 커지지 않게
   let ticket = 0;
   async function show(id) {
-    if (id === active) return; const mine = ++ticket, from = active; active = id; if (navigator.userActivation?.hasBeenActive !== false) { sound.playUiTap(); sound.vibrate(9); }
+    if (id === active) { track(); return; } const mine = ++ticket, from = active; active = id; if (navigator.userActivation?.hasBeenActive !== false) { sound.playUiTap(); sound.vibrate(9); }
     all('[data-target]', dock).forEach((b) => { const on = b.dataset.target === id; b.classList.toggle('is-active', on); if (on) { b.setAttribute('aria-current', 'page'); centerDock(b, from !== 'home'); } else b.removeAttribute('aria-current'); });
     hideFinger(); toy = null; document.body.dataset.theme = prefs.theme; const atHome = id === 'home'; $('btn-all-toys').setAttribute('aria-label', atHome ? '도구 서랍 열기' : '첫 화면으로');
     document.body.classList.toggle('in-toy', !atHome); home.hidden = !atHome; view.hidden = atHome;
     $('brand-title').textContent = $('toy-name').textContent = atHome ? '손끝 작업실' : NAME[id]; actionBox.replaceChildren(); skinBox.replaceChildren(); track();
+    $('favorite').hidden = atHome;
+    $('favorite').setAttribute('aria-pressed', String(!!save.stars[id]));
     said = ''; beats.length = 0; noteMark(); if (atHome) { drawDaily(); visited(); wait.hidden = true; world?.close(); flatOff(); return; }
+    save.recent = [id, ...save.recent.filter(key => key !== id)].slice(0, 8);
     save.open[id] = 1; saveSoon(); visited(); view.classList.add('is-loading'); wait.src = `img/${id}.webp?v=${VER}`; wait.hidden = false; world?.close(); flatOff();
     try {
       if (window.__noGL) throw new Error('no webgl');
       const [w, mod] = await Promise.all([engine(), import(`./toys/${id}.js`)]);
       if (mine !== ticket) return; if (w.lost) throw new Error('context lost');
       w.open((W) => { const t = toy = mod.default(W); document.body.dataset.theme = t.dark ? 'night' : prefs.theme; W.setTheme(document.body.dataset.theme); syncActions(); drawSkins(); const want = save.skin[id], s = t.skins?.find((q) => q.id === want && isOpen(q)) || t.skins?.[0]; if (s) { t.setSkin?.(s.id); all('.skin', skinBox).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.skin === s.id))); } return t; }, id);
-      requestAnimationFrame(() => { view.classList.remove('is-loading'); wait.hidden = true; if (mine === ticket) showFinger(); });
+      requestAnimationFrame(() => { if (mine !== ticket) return; view.classList.remove('is-loading'); wait.hidden = true; if (mine === ticket) showFinger(); });
     } catch (err) { console.warn(err); if (mine === ticket) useFlat(id); }
   }
 
@@ -250,16 +253,55 @@
   // ---------- 첫 화면과 서랍 ----------
   const cell = (t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cell' + (t.wide ? ' wide' : ''); b.dataset.target = t.id; b.innerHTML = `<span class="cell-pic">${pic(t.wide ? t.id + '-wide' : t.id, 256)}</span><strong>${t.name}</strong>${t.fresh ? '<em>새로</em>' : ''}`; b.onclick = () => { $('drawer-backdrop').hidden = true; show(t.id); }; return b; };
   // 종류별로 골라 보기: 첫 화면과 서랍이 같은 단추를 쓴다
-  function chips(grid) { grid.append(...TOYS.map(cell)); const box = document.createElement('div'); box.className = 'chips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '종류별로 보기'); box.innerHTML = [['', '전체'], ...GROUPS].map(([g, n]) => `<button type="button" data-group="${g}" aria-pressed="${!g}">${n}</button>`).join(''); grid.before(box);
-    const pick = (g) => { all('button', box).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g))); all('.cell', grid).forEach((c, i) => { c.hidden = !!g && TOYS[i].group !== g; }); grid.scrollTop = 0; }; all('button', box).forEach((b) => { b.onclick = () => { pick(b.dataset.group); sound.playUiTap(); }; }); return pick; }
-  chips($('home-toy-grid')); const pickDrawer = chips($('toy-grid-picker'));
+  function chips(grid) { grid.append(...TOYS.map(cell)); const box = document.createElement('div'); box.className = 'chips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '종류별로 보기'); box.innerHTML = [['', '전체'], ['stars', '★ 즐겨찾기'], ['recent', '최근'], ['new', '안 연 도구'], ...GROUPS].map(([g, n]) => `<button type="button" data-group="${g}" aria-pressed="${!g}">${n}</button>`).join(''); grid.before(box);
+    const cells = all('.cell', grid);
+    const empty = document.createElement('p');
+    empty.className = 'empty-tray';
+    empty.setAttribute('role', 'status');
+    grid.append(empty);
+    let selected = '';
+    function pick(g = selected) {
+      selected = g;
+      all('button', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === g)));
+      const matches = t => {
+        if (g === 'recent') return save.recent.includes(t.id);
+        if (g === 'stars') return save.stars[t.id];
+        if (g === 'new') return !save.open[t.id];
+        return !g || t.group === g;
+      };
+      const order = [...cells];
+      if (g === 'recent') order.sort((a,b) => save.recent.indexOf(a.dataset.target) - save.recent.indexOf(b.dataset.target));
+      cells.forEach((c,i) => {
+        c.hidden = !matches(TOYS[i]);
+        c.classList.toggle('starred', !!save.stars[c.dataset.target]);
+      });
+      grid.prepend(...order);
+      empty.hidden = order.some(c => !c.hidden);
+      empty.textContent = empty.hidden ? '' : g === 'stars' ? '도구를 열고 위쪽 별을 눌러 담아 보세요.' : g === 'recent' ? '도구를 열면 최근 8개가 여기에 모여요.' : '모든 도구를 열어 봤어요!';
+      grid.scrollTop = 0;
+    }
+    all('button', box).forEach(b => { b.onclick = () => { pick(b.dataset.group); sound.playUiTap(); }; });
+    pick();
+    return pick;
+  }
+
+  $('favorite').onclick = () => {
+    const on = !save.stars[active];
+    if (on) save.stars[active] = true;
+    else delete save.stars[active];
+    $('favorite').setAttribute('aria-pressed', String(on));
+    saveSoon();
+    sound.playUiTap();
+    toast(on ? '서랍의 즐겨찾기에 담았어요' : '즐겨찾기에서 뺐어요');
+  };
+  const pickHome = chips($('home-toy-grid')); const pickDrawer = chips($('toy-grid-picker'));
   dock.innerHTML = `<button type="button" class="dock-item dock-all" id="dock-all"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><circle cx="17" cy="17" r="4"/></svg><span>전체</span></button><div class="dock-row" id="dock-row"><button type="button" class="dock-item is-active" data-target="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.500"/><path d="M5.500 9.500V20h13V9.500"/></svg><span>홈</span></button>` + TOYS.map((t, i) => `<button type="button" class="dock-item${!i || TOYS[i - 1].group !== t.group ? ' is-first' : ''}" data-target="${t.id}">${pic(t.id, 44)}<span>${t.name}</span></button>`).join('') + '</div>';
   all('[data-target]', dock).forEach((b) => { b.onclick = () => show(b.dataset.target); });
   const row = $('dock-row'), edge = () => { const v = row.scrollHeight > row.clientHeight + 2, p = v ? row.scrollTop : row.scrollLeft, m = v ? row.scrollHeight - row.clientHeight : row.scrollWidth - row.clientWidth; row.classList.toggle('more-a', p > 4); row.classList.toggle('more-b', p < m - 4); };
   row.addEventListener('scroll', edge, { passive: true }); new ResizeObserver(edge).observe(row);
   row.addEventListener('wheel', (e) => { if (row.scrollWidth > row.clientWidth && !e.deltaX) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   function centerDock(b, smooth) { const r = row.getBoundingClientRect(), q = b.getBoundingClientRect(); row.scrollTo({ left: row.scrollLeft + q.left - r.left - (r.width - q.width) / 2, top: row.scrollTop + q.top - r.top - (r.height - q.height) / 2, behavior: smooth ? 'smooth' : 'auto' }); }
-  function visited() { const n = TOYS.filter((t) => save.open[t.id]).length; $('home-visited-badge').textContent = n ? `발견 수첩 ${allNotes()} / ${TOYS.length * 3}` : `도구 ${TOYS.length}가지`; all('.cell').forEach((c) => c.classList.toggle('is-visited', !!save.open[c.dataset.target])); }
+  function visited() { if (active === 'home') pickHome(); const n = TOYS.filter((t) => save.open[t.id]).length; $('home-visited-badge').textContent = n ? `발견 수첩 ${allNotes()} / ${TOYS.length * 3}` : `도구 ${TOYS.length}가지`; all('.cell').forEach((c) => c.classList.toggle('is-visited', !!save.open[c.dataset.target])); }
   // 예전부터 쓰던 사람은 그동안 한 일을 조용히 옮겨 적는다
   for (const t of TOYS) if (save.open[t.id]) save.note[t.id] = look(t.id); visited(); noteMark(); drawDaily();
   const random = () => { const fresh = TOYS.filter((t) => t.id !== active && !save.open[t.id]), pool = fresh.length ? fresh : TOYS.filter((t) => t.id !== active); $('drawer-backdrop').hidden = true; show(pool[Math.random() * pool.length | 0].id); };
@@ -280,7 +322,7 @@
   // ---------- 흔들기, 자판 ----------
   let shaken = 0;
   window.addEventListener('devicemotion', (e) => { const a = e.accelerationIncludingGravity; if (!a || !toy?.shake) return; const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0), n = performance.now(); if (m > 21 && n - shaken > 260) { shaken = n; world?.wake(); toy.shake(Math.min(1, (m - 14) / 26)); } });
-  window.addEventListener('keydown', (e) => { if (e.key === '[' || e.key === ']') { const o = ['home', ...TOYS.map((t) => t.id)]; show(o[(o.indexOf(active) + (e.key === ']' ? 1 : o.length - 1)) % o.length]); } else if (!e.repeat && !e.ctrlKey && !e.metaKey) toy?.key?.(e, true); });
+  window.addEventListener('keydown', (e) => { if (sheetOpen()) return; if (e.key === '[' || e.key === ']') { const o = ['home', ...TOYS.map((t) => t.id)]; show(o[(o.indexOf(active) + (e.key === ']' ? 1 : o.length - 1)) % o.length]); } else if (!e.repeat && !e.ctrlKey && !e.metaKey) toy?.key?.(e, true); });
   window.addEventListener('keyup', (e) => toy?.key?.(e, false));
 
   window.fidgetApp = { show, store, save, get toy() { return toy; } };

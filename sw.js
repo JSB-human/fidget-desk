@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fidget-desk-v26';
+const CACHE_NAME = 'fidget-desk-v27';
 const TOYS = ['bubble', 'keys', 'switches', 'safe', 'spinner', 'slime', 'cradle', 'dice', 'sand', 'pond', 'ink', 'kalimba', 'musicbox', 'fire',
   'soap', 'cube', 'zip', 'magnet', 'marble', 'windup', 'bowl', 'garden', 'snow', 'blocks', 'pen', 'pins', 'chime', 'mist'];
 const ASSETS = [
@@ -20,9 +20,9 @@ const HEAVY = [
   './toys/world.js',
   './toys/foley.js',
   ...TOYS.map((id) => `./toys/${id}.js`),
-  ...TOYS.map((id) => `./img/${id}.webp?v=25`),
-  './img/keys-wide.webp?v=25',
-  './img/marble-wide.webp?v=25',
+  ...TOYS.map((id) => `./img/${id}.webp?v=27`),
+  './img/keys-wide.webp?v=27',
+  './img/marble-wide.webp?v=27',
   ...['pond', 'keys', 'fire', 'musicbox'].map((id) => `./img/mood-${id}.webp`)
 ];
 
@@ -33,7 +33,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('fidget-desk-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => { caches.open(CACHE_NAME).then((c) => Promise.allSettled(HEAVY.map((u) => c.add(u)))); })
   );

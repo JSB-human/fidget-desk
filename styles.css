@@ -169,3 +169,30 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28p
 @media (min-width: 900px) and (min-height: 600px) { .home { grid-template-rows: auto auto auto 1fr auto auto; } .home > .daily { grid-area: 4 / 1; align-self: start; } .home > .tray { grid-row: 1 / 5; } .home > .home-moods { grid-area: 3 / 1; } }
 @media (orientation: landscape) and (max-height: 500px) { .note-list { grid-template-columns: 1fr 1fr; } .note-list:has(.note-tip) { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #btn-note.is-new { animation: none; } }
+
+/* 서랍의 황동 별과 분류 손잡이 */
+.chips { display: grid; grid-template-columns: .9fr 1.17fr .85fr 1.08fr; }
+.chips button { padding: 0 2px; border-radius: 10px; box-shadow: inset 0 2px 3px #32160666; }
+.chips [aria-pressed="true"] { box-shadow: inset 0 -3px #debd82, 0 2px 3px #32160666; }
+.chips [data-group="stars"]:not([aria-pressed="true"]) { color: #ffda77; }
+.cell.starred::before { content: "★"; position: absolute; z-index: 1; left: 7px; top: 3px; color: #ffda77; font-size: 19px; text-shadow: 0 1px 3px #321606; }
+.empty-tray { grid-column: 1 / -1; margin: 0; padding: 24px 10px; background: #5a3216; color: #fff5e2; border-radius: 12px; text-align: center; word-break: keep-all; }
+#favorite[aria-pressed="true"] { background: #ffda77; color: #663614; }
+#favorite[aria-pressed="true"] svg { fill: currentColor; }
+@media (max-width: 540px) {
+  .in-toy .icon-btn.pill { width: 44px; padding: 0; justify-content: center; }
+  .in-toy .pill span { display: none; }
+  .in-toy .topbar-controls { gap: 4px; }
+  .brand-text > * { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 365px) {
+  .chips button { font-size: 12px; }
+  .in-toy .icon-btn, .in-toy .icon-btn.pill { width: 38px; }
+}
+@media (max-height: 480px) {
+  .sheet-drawer .chips { grid-template-columns: repeat(8, max-content); overflow-x: auto; flex-shrink: 0; }
+  .sheet-drawer .chips button { padding-inline: 9px; }
+}
+@media (min-width: 1200px) and (min-height: 600px) {
+  .home .chips, .sheet-drawer .chips { grid-template-columns: repeat(2, .9fr 1.17fr .85fr 1.08fr); }
+}
